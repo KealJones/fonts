@@ -7,7 +7,7 @@ from fontTools.ttLib import TTFont
 for folder, file, glyph, size, ink, paper in (
     ('.', 'spiffy/Spiffy.ttf', 'F', 0.62, '#fff', '#111'),
     ('skate', 'skate/Skate.ttf', 'S', 0.7, '#fff', '#d9482b'),
-    ('spiffy', 'spiffy/Spiffy.ttf', 'wink', 0.8, '#1d1410', '#f2b632'),
+    ('spiffy', 'spiffy/Spiffy.ttf', 'wink', 0.8, '#35312d', '#ece0c8'),
 ):
     glyphs = TTFont(file).getGlyphSet()
     pen, box = SVGPathPen(glyphs), BoundsPen(glyphs)

@@ -433,12 +433,15 @@ def _(p):
 
 for name, wide in (('O', ROUND + 15), ('C', ROUND), ('G', ROUND), ('Q', ROUND + 15)):
 
-    @letter(f'{name}.alt', side=LETTERS[name][3])
-    def _(p, name=name, wide=wide):
-        """Drawn on a perfect circle, whatever the width. Stylistic set 2."""
+    narrow, _, tilt, side = LETTERS[name]
+    letter(f'{name}.alt', tilt=tilt, side=side)(narrow)
+
+    @letter(name, side=side)
+    def _(p, narrow=narrow, wide=wide):
+        """Drawn on a perfect circle, whatever the width. The narrow one is stylistic set 2."""
         q = Pen(p.heavy, p.wide, 0, p.flare)
         q.h, q.scale = q.w, 770 / wide
-        return LETTERS[name][0](q)
+        return narrow(q)
 
 
 @letter('R', tilt=0.5, side='sd')
@@ -1129,14 +1132,14 @@ def swirl(p, wide, r):
     return [around, *ring(p, x0, x0 + r, 115, 545, w, h)]
 
 
-@letter('at', '@', side='rr')
+@letter('at.alt', side='rr')
 def _(p):
     return swirl(p, p.room(810, 5.3), p.room(370, 2.5))
 
 
-@letter('at.alt', side='rr')
+@letter('at', '@', side='rr')
 def _(p):
-    """On a perfect circle, like O.alt."""
+    """On a perfect circle, like O."""
     q = Pen(p.heavy, p.wide, 0, 0)
     q.w = q.h = min(p.w, 158)  # any fatter and the a runs into the ring
     return swirl(q, 880, 400)
@@ -1148,11 +1151,14 @@ def _(p):
     return [corners((0, 345 - s / 2), (s, 345 - s / 2), (s, 345 + s / 2), (0, 345 + s / 2))]
 
 
+WINK_DOT = 10.7 * 770 / 119  # the open eye's radius, and how thick the logo's ring is
+
+
 @letter('wink', '\U0001f609', side='rr')
 def _(p):
     """The face from the logo, always at its own weight: solid in black, and hollowing out into an outline towards thin. Also what !D turns into: on its side, that is the face."""
     k, mid, base = 770 / 119, 59.5 * 770 / 119, -10
-    dot, r, thin = 10.7 * k, 29.4 * k, 8
+    dot, r, thin = WINK_DOT, 29.4 * k, 8
     line = dot if p.heavy else p.w
     face = Pen(p.heavy, p.wide, 0, 0)
     at = lambda x, y: ((x - 85) * k, base + (119 - y) * k)

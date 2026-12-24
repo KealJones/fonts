@@ -19,15 +19,15 @@ HTML = r'''<!doctype html>
 <style>
 @font-face { font-family: Spiffy; src: url(data:font/woff2;base64,FONT) format('woff2'); font-weight: 1 1000; font-stretch: 50% 150%; }
 * { box-sizing: border-box; }
-body { margin: 0; font-family: Spiffy; background: var(--b, #f2b632); color: var(--i, #1d1410); transition: background .3s, color .3s; font-variation-settings: 'wght' 600, 'wdth' 90, 'WONK' 0; }
+body { margin: 0; font-family: Spiffy; background: var(--b, #ece0c8); color: var(--i, #35312d); transition: background .3s, color .3s; font-variation-settings: 'wght' 600, 'wdth' 90, 'WONK' 0; }
 main { padding: clamp(16px, 3vw, 40px); }
 #text { outline: 0; font-size: clamp(64px, 19vw, 300px); line-height: 1.12; min-height: 1em; padding-bottom: .3em; overflow-wrap: anywhere; font-variation-settings: 'wght' var(--w), 'wdth' var(--d), 'WONK' var(--k), 'FLAR' var(--f); }
-#panel { position: sticky; bottom: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 8px 28px; align-items: center; padding: 12px clamp(16px, 3vw, 40px); background: var(--i, #1d1410); color: var(--b, #f2b632); font-size: 20px; }
+#panel { position: sticky; bottom: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 8px 28px; align-items: center; padding: 12px clamp(16px, 3vw, 40px); background: var(--i, #35312d); color: var(--b, #ece0c8); font-size: 20px; }
 label { display: flex; gap: 10px; align-items: center; min-height: 44px; }
-input { width: 150px; accent-color: var(--b, #f2b632); }
+input { width: 150px; accent-color: var(--b, #ece0c8); }
 output { min-width: 2.4em; }
 button { font: inherit; font-variation-settings: inherit; color: inherit; background: none; border: 2px solid; min-height: 44px; padding: 4px 16px; cursor: pointer; }
-button[aria-pressed=true] { background: var(--b, #f2b632); color: var(--i, #1d1410); }
+button[aria-pressed=true] { background: var(--b, #ece0c8); color: var(--i, #35312d); }
 .all { font-size: clamp(34px, 6.6vw, 96px); line-height: 1.12; margin: .5em 0; overflow-wrap: anywhere; font-variation-settings: 'wght' var(--w), 'wdth' var(--d), 'WONK' var(--k), 'FLAR' var(--f); }
 .row { white-space: nowrap; overflow-x: clip; padding-bottom: .5em; margin-bottom: -.4em; font-size: clamp(30px, 6vw, 84px); line-height: 1.16; }
 :focus-visible { outline: 3px solid; outline-offset: 2px; }
@@ -42,7 +42,7 @@ button[aria-pressed=true] { background: var(--b, #f2b632); color: var(--i, #1d14
   <label>Flare <input id="f" type="range" min="-100" max="100" value="0"><output></output></label>
   <button id="wiggle" type="button" aria-pressed="false">Wiggle</button>
   <button id="point" type="button" aria-pressed="false">Pointy A</button>
-  <button id="circles" type="button" aria-pressed="false">Circles</button>
+  <button id="circles" type="button" aria-pressed="true">Circles</button>
   <button id="colours" type="button">Colours</button>
 </div>
 <main>
@@ -62,11 +62,11 @@ const show = () => {
 const wiggle = (on) => $('wiggle').setAttribute('aria-pressed', on);
 for (const id of ['w', 'd', 'k', 'f']) $(id).oninput = () => (wiggle(false), show());
 $('wiggle').onclick = () => wiggle($('wiggle').getAttribute('aria-pressed') !== 'true');
-const colours = [['#f2b632', '#1d1410'], ['#f4ede0', '#c8321f'], ['#17324d', '#f6d8a8'], ['#d9482b', '#fbeed3'], ['#2f6b4f', '#ffd9c2'], ['#ffffff', '#000000']];
+const colours = [['#ece0c8', '#35312d'], ['#35312d', '#efe6d3'], ['#6f2a23', '#f0e3c8'], ['#2f4a40', '#e9dcb8'], ['#1f2f45', '#d9b871'], ['#ffffff', '#000000']];
 const pressed = (id) => $(id).getAttribute('aria-pressed') === 'true';
 for (const id of ['point', 'circles']) $(id).onclick = () => {
   $(id).setAttribute('aria-pressed', !pressed(id));
-  document.body.style.fontFeatureSettings = `'ss01' ${+pressed('point')}, 'ss02' ${+pressed('circles')}`;
+  document.body.style.fontFeatureSettings = `'ss01' ${+pressed('point')}, 'ss02' ${+!pressed('circles')}`;
 };
 let c = 0;
 $('colours').onclick = () => {

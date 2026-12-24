@@ -87,7 +87,7 @@ for line in ('* Handy but informal. Numbers never got their own official words, 
     body.append(text(40, y + 30, line, 27))
     y += 42
 page = f'''<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Letter parts</title>
-<style>@font-face{{font-family:V;src:url(Spiffy.ttf);font-weight:1 1000;font-stretch:50% 150%}}body{{margin:0;background:#f4ede0}}svg{{display:block;width:100%;max-width:1200px;margin:auto;fill:#1d1410;font-family:V}}
-.line{{stroke:#1d1410;stroke-width:2;opacity:.35}}.lead{{stroke:#d9482b;stroke-width:4;fill:none}}circle{{fill:#d9482b;stroke:#f4ede0;stroke-width:3}}</style>
+<style>@font-face{{font-family:V;src:url(Spiffy.ttf);font-weight:1 1000;font-stretch:50% 150%}}body{{margin:0;background:#ece0c8}}svg{{display:block;width:100%;max-width:1200px;margin:auto;fill:#35312d;font-family:V}}
+.line{{stroke:#35312d;stroke-width:2;opacity:.35}}.lead{{stroke:#d9482b;stroke-width:4;fill:none}}circle{{fill:#d9482b;stroke:#ece0c8;stroke-width:3}}</style>
 <svg viewBox="0 0 {W} {y + 40}">{''.join(body)}</svg></html>'''
 open(f'{out}/Letter-parts.html', 'w').write(page)

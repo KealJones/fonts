@@ -12,7 +12,7 @@ from fontTools.fontBuilder import FontBuilder
 from fontTools.ttLib.tables._g_l_y_f import Glyph, GlyphCoordinates
 from fontTools.ttLib.tables.ttProgram import Program
 
-from shapes import CAP, DESC, LETTERS, XH, SWOOSH, Pen
+from shapes import CAP, DESC, LETTERS, SWOOSH, WINK_DOT, XH, Pen
 
 NAME = 'Spiffy'
 GRID = 2  # font units per unit in shapes.py. Hairline corners are smaller than one of those.
@@ -37,6 +37,17 @@ def cuts(name):
     return out
 
 
+@functools.cache
+def reach(name, ring, i):
+    """How much further than at a right angle a corner's rounding starts, so that every corner looks equally round: a sharp one needs
+    more room, a wide open one less. The same for every pen, like the cuts."""
+    nodes = LETTERS[name][0](PENS[0])[ring]
+    here = np.array(nodes[i][1:])
+    a, b = (np.array(nodes[(i + s) % len(nodes)][1:]) - here for s in (-1, 1))
+    angle = math.atan2(abs(a[0] * b[1] - a[1] * b[0]), np.dot(a, b))
+    return min(max(1 / math.tan(max(angle, 0.01) / 2), 0.35), 2.2)
+
+
 def outline(name, p):
     """Rings of (on the curve?, x, y), starting at x = 0, corners softened and the logo's tilt put in."""
     draw, _, tilt, _ = LETTERS[name]
@@ -52,7 +63,7 @@ def outline(name, p):
             ends = []
             for edge, (_, a, b) in (((i - 1) % n, nodes[i - 1]), (i, nodes[(i + 1) % n])):
                 d = math.hypot(a - x, b - y)
-                k = cuts(name).get((ring, edge), min(r / d, 0.45) if d else 0)
+                k = min(cuts(name).get((ring, edge), r / d if d else 0) * reach(name, ring, i), 0.45)
                 ends.append((x + (a - x) * k, y + (b - y) * k))
             out += [(True, *ends[0]), (False, x, y), (True, *ends[1])]
         rings.append(out)
@@ -180,6 +191,15 @@ def master(p, pairs):
 HOLES = {n: holes(n) for n in LETTERS}
 
 
+def even_wink(font):
+    """Thickens the face's strokes as fast as the letters'. A stem is as thick as the logo's ring gets (the size of its dot) long before
+    black, so the hollows close there, and from that weight up it is simply the logo."""
+    thin, black = Pen(0, 0, 0, 0).w, Pen(1, 0, 0, 0).w
+    for v in font['gvar'].variations['wink']:
+        if 'wght' in v.axes:
+            v.axes['wght'] = (-1, -1, (WINK_DOT - thin) / (black - thin) - 1)
+
+
 def main(out='.'):
     ds = designspaceLib.DesignSpaceDocument()
     for tag, name, low, normal, high in (('wght', 'Weight', 1, 1000, 1000), ('wdth', 'Width', 50, 100, 150), ('WONK', 'Wonk', 0, 0, 1), ('FLAR', 'Flare', -100, 0, 100)):
@@ -201,6 +221,7 @@ def main(out='.'):
             i.familyName = NAME
             ds.addInstance(i)
     font, _, _ = varLib.build(ds)
+    even_wink(font)
     font.save(f'{out}/{NAME}.ttf')
     print(len(LETTERS), 'letters and marks,', len(pairs), 'kerning pairs')
 
