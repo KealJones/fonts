@@ -159,6 +159,8 @@ def build(out='Skate.ttf'):
     fb.setupFvar([('EDGE',0,0,100,'Edge')],[{'location':{'EDGE':v},'stylename':n} for v,n in ((0,'Smooth'),(100,'Sharp'))])
     fb.setupGvar(var); fb.setupOS2(sTypoAscender=800,sTypoDescender=-200,usWinAscent=800,usWinDescent=200,sCapHeight=700,fsSelection=0x40); fb.setupPost(); fb.addOpenTypeFeatures('feature kern {\n'+''.join(f'pos {a} {b} {round(k*K)};\n' for (a,b),k in kerning().items())+'} kern;'); fb.save(out)
 PAGE='''<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Skate</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.png">
 <style>@font-face{font-family:S;src:url(data:font/ttf;base64,%s)}
 *{box-sizing:border-box}body{margin:0;background:#fff;color:#111;font:17px/1.4 Helvetica,Arial,sans-serif;padding:20px}
 .f{font-family:S;font-variation-settings:"EDGE" var(--e,0);overflow-wrap:anywhere}

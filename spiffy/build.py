@@ -19,7 +19,7 @@ GRID = 2  # font units per unit in shapes.py. Hairline corners are smaller than 
 SOFT = 0.085  # how round outer corners are, as a share of the stem
 
 
-PENS = [Pen(*s) for s in itertools.product((1, 0), (0, -1, 1), (1, 0), (0, -1, 1))]  # the first is the font's default
+PENS = [Pen(*s) for s in itertools.product((1, 0), (0, -1, 1), (1, 0), (0, -1, 1))]  # cuts() measures corners on the first: black, normal width, full wonk
 
 
 @functools.cache
@@ -182,11 +182,11 @@ HOLES = {n: holes(n) for n in LETTERS}
 
 def main(out='.'):
     ds = designspaceLib.DesignSpaceDocument()
-    for tag, name, low, normal, high in (('wght', 'Weight', 1, 1000, 1000), ('wdth', 'Width', 50, 100, 150), ('WONK', 'Wonk', 0, 1, 1), ('FLAR', 'Flare', -100, 0, 100)):
+    for tag, name, low, normal, high in (('wght', 'Weight', 1, 1000, 1000), ('wdth', 'Width', 50, 100, 150), ('WONK', 'Wonk', 0, 0, 1), ('FLAR', 'Flare', -100, 0, 100)):
         a = designspaceLib.AxisDescriptor()
         a.tag, a.name, a.minimum, a.default, a.maximum = tag, name, low, normal, high
         ds.addAxis(a)
-    spots = list(itertools.product((1, 0), (0, -1, 1), (1, 0), (0, -1, 1)))
+    spots = list(itertools.product((1, 0), (0, -1, 1), (0, 1), (0, -1, 1)))
     kerns = [master(Pen(*s), None) for s in spots]
     pairs = [q for q in kerns[0] if any(abs(k[q]) >= 6 for k in kerns)]
     for heavy, wide, wonk, flare in spots:
@@ -197,7 +197,7 @@ def main(out='.'):
     for wide_name, wide in (('Condensed ', 50), ('', 100), ('Expanded ', 150)):
         for name, w in (('Hairline', 1), ('Light', 250), ('Regular', 400), ('Bold', 700), ('Black', 1000)):
             i = designspaceLib.InstanceDescriptor()
-            i.styleName, i.location = wide_name + name, {'Weight': w, 'Width': wide, 'Wonk': 1, 'Flare': 0}
+            i.styleName, i.location = wide_name + name, {'Weight': w, 'Width': wide, 'Wonk': 0, 'Flare': 0}
             i.familyName = NAME
             ds.addInstance(i)
     font, _, _ = varLib.build(ds)

@@ -14,10 +14,12 @@ HTML = r'''<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Spiffy</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.png">
 <style>
 @font-face { font-family: Spiffy; src: url(data:font/woff2;base64,FONT) format('woff2'); font-weight: 1 1000; font-stretch: 50% 150%; }
 * { box-sizing: border-box; }
-body { margin: 0; font-family: Spiffy; background: var(--b, #f2b632); color: var(--i, #1d1410); transition: background .3s, color .3s; font-variation-settings: 'wght' 600, 'wdth' 90, 'WONK' 1; }
+body { margin: 0; font-family: Spiffy; background: var(--b, #f2b632); color: var(--i, #1d1410); transition: background .3s, color .3s; font-variation-settings: 'wght' 600, 'wdth' 90, 'WONK' 0; }
 main { padding: clamp(16px, 3vw, 40px); }
 #text { outline: 0; font-size: clamp(64px, 19vw, 300px); line-height: 1.12; min-height: 1em; padding-bottom: .3em; overflow-wrap: anywhere; font-variation-settings: 'wght' var(--w), 'wdth' var(--d), 'WONK' var(--k), 'FLAR' var(--f); }
 #panel { position: sticky; bottom: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 8px 28px; align-items: center; padding: 12px clamp(16px, 3vw, 40px); background: var(--i, #1d1410); color: var(--b, #f2b632); font-size: 20px; }
@@ -36,7 +38,7 @@ button[aria-pressed=true] { background: var(--b, #f2b632); color: var(--i, #1d14
 <div id="panel">
   <label>Weight <input id="w" type="range" min="1" max="1000" value="1000"><output></output></label>
   <label>Width <input id="d" type="range" min="50" max="150" value="100"><output></output></label>
-  <label>Wonk <input id="k" type="range" min="0" max="100" value="100"><output></output></label>
+  <label>Wonk <input id="k" type="range" min="0" max="100" value="0"><output></output></label>
   <label>Flare <input id="f" type="range" min="-100" max="100" value="0"><output></output></label>
   <button id="wiggle" type="button" aria-pressed="false">Wiggle</button>
   <button id="point" type="button" aria-pressed="false">Pointy A</button>
@@ -77,7 +79,7 @@ for (const [w, d, t, f = 0] of [[1000, 100, 'Sassy, huh?'], [1000, 50, 'Tonight 
   const e = document.createElement('div');
   e.className = 'row';
   e.textContent = t;
-  e.style.fontVariationSettings = `'wght' ${w}, 'wdth' ${d}, 'WONK' 1, 'FLAR' ${f}`;
+  e.style.fontVariationSettings = `'wght' ${w}, 'wdth' ${d}, 'WONK' var(--k), 'FLAR' ${f}`;
   if (t.startsWith('Sassy')) e.style.cssText += "font-feature-settings: 'ss03'; margin: .2em 0 .1em";
   if (t.startsWith('SW')) e.style.marginBottom = '.1em';
   $('rows').append(e);

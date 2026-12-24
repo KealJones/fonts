@@ -22,7 +22,7 @@ All caps, built like a skate park: a slab on top of every stem, a ramp at its fo
 | --- | --- | --- | --- |
 | Weight | `wght` | 1 | 1000 |
 | Width | `wdth` | 50 | 150 |
-| Wonk | `WONK` | 0, level | 1, nothing is quite level |
+| Wonk | `WONK` | 0, level (the default) | 1, nothing is quite level |
 | Flare | `FLAR` | -100, wide at the bottom | 100, wide at the top |
 
 Extras:
@@ -56,7 +56,8 @@ python3 page.py Spiffy.ttf index.html     # the try-it page
 python3 parts.py .                        # Letter-parts.html, what the parts of letters are called
 
 cd ..
-npm i playwright && node preview.cjs      # the pictures in this README
+python3 icons.py                          # the favicons
+npm i playwright && node preview.cjs      # the pictures in this README, and the phone icons
 ```
 
 Skate's letters are in `G` in `skate/build.py`, with the rules they follow at the top of the file. Spiffy's are functions in `spiffy/shapes.py`, one per letter.

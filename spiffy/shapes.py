@@ -291,7 +291,7 @@ def _(p):
 def _(p):
     """Comes to a point, barely blunted. Stylistic set 1."""
     wide = p.x(570)
-    mid, tip = wide / 2, p.w * (0.07 + 0.3 * p.taper)
+    mid, tip = wide / 2, max(p.w * (0.07 + 0.3 * p.taper), 1)  # any narrower and rounding crosses it over itself
     w = p.diagonal(mid, CAP) * (1 + 0.6 * p.bell)
     crook = CAP * (mid - w) / (mid - tip)  # where the inner edges meet
     y = A_BAR + 10 - p.h * 0.5
@@ -1210,6 +1210,10 @@ def _(p):
     t = (y1 - y0) / 2 if p.heavy else thin
     low, high = (round((y0 + y1) / 2) - 1e-3, round((y0 + y1) / 2) + 1e-3) if p.heavy else (y0 + t, y1 - t)
     bar_in = [('s', x0 + t, low), ('s', x0 + t, high), ('s', x1 - t, high), ('s', x1 - t, low)]
+    # So does the mouth's, halfway down and a bit under half as wide. Closing to a point would leave its corners fat in between.
+    shut = round(my - r / 2)
+    mouth_in = [(kind, mx + (a - mx) * 0.47, shut + (b - shut) * 1e-5) if p.heavy else (kind, a, b)
+                for kind, a, b in arc(mx, my, r - thin, r - thin, 360 - slope, 180 + slope)]
     return [
         *ring(face, 0, 2 * mid, base, base + 2 * mid, line, line),
         arc(ex, ey, dot, dot, 0, 360)[:-1],
@@ -1217,5 +1221,5 @@ def _(p):
         corners((x0, y0), (x1, y0), (x1, y1), (x0, y1)),
         bar_in,
         arc(mx, my, r, r, 180, 360, 'c'),
-        inside(arc(mx, my, r - thin, r - thin, 360 - slope, 180 + slope), mx, my - r * 0.42),
+        mouth_in,
     ]
