@@ -418,7 +418,7 @@ def carve(geom, depth, tones):
 def mother():
     """Every line is stretched to the same width, each letter bites the one before it, then it's all carved."""
     w, h, size, gap, tight = 640, 860, 146, 6, .035
-    wine = '#6a251f'
+    teal = '#1f6f78'
     done = []
     for row, text in enumerate(('TELL YOUR', 'MOTHER', 'I SAID', 'HELLO')):
         def cells(wdth):
@@ -440,9 +440,9 @@ def mother():
     shown = [g.difference(unary_union(done[k + 1:]).buffer(gap)).buffer(-.6).buffer(.6) if k + 1 < len(done) else g for k, g in enumerate(done)]
     shown = [unary_union([q for q in getattr(g, 'geoms', [g]) if q.area > 60]) for g in shown]
 
-    ramp = ['#7a4a17', '#8f5a1e', '#a56c27', '#ba8034', '#cd9643', '#dcae58', '#e9c574', '#f4da97', '#fceec2']
+    ramp = ['#d9b48a', '#f7e6c4', '#ffffff']  # shaded side, face, lit side
     blend = lambda a, b, t: '#' + ''.join(f'{round(int(a[k:k+2], 16) * (1 - t) + int(b[k:k+2], 16) * t):02x}' for k in (1, 3, 5))
-    ramp = [blend(a, b, t / 3) for a, b in zip(ramp, ramp[1:]) for t in range(3)] + ramp[-1:]
+    ramp = [blend(a, b, t / 12) for a, b in zip(ramp, ramp[1:]) for t in range(12)] + ramp[-1:]
     sides, tops = {}, []
     for g in shown:
         cut, top = carve(g.buffer(-5, join_style='mitre').buffer(5, join_style='mitre').simplify(.15).intersection(g.buffer(2.5)), 9, len(ramp))
@@ -450,12 +450,12 @@ def mother():
         for t, q in cut.items():
             sides.setdefault(t, []).append(q)
     every = unary_union(shown)
-    o = [f'<rect width="{w}" height="{h}" fill="{wine}"/>',
-         path(loops(every.buffer(3.5)), '#8d3a30', 'transform="translate(-2 -2.5)"'), path(loops(deep(every.buffer(2.5), 8)), '#3d110d'),
-         path(loops(every.buffer(1.2)), '#4a260b')]
+    o = [f'<rect width="{w}" height="{h}" fill="{teal}"/>',
+         path(loops(every.buffer(3.5)), '#2f8791', 'transform="translate(-2 -2.5)"'), path(loops(deep(every.buffer(2.5), 8)), '#134a51'),
+         path(loops(every.buffer(1.2)), '#8a6a45')]
     o += [path(loops(unary_union(q)), ramp[t], f'stroke="{ramp[t]}" stroke-width=".5" fill-rule="evenodd"') for t, q in sorted(sides.items())]
-    o.append(path(loops(unary_union(tops)), '#d9a94e', 'fill-rule="evenodd"'))
-    o.append(line('She will know what it means.', w / 2, 768, 21, fill='#e3b863', wght=700))
+    o.append(path(loops(unary_union(tops)), '#f7e6c4', 'fill-rule="evenodd"'))
+    o.append(line('She will know what it means.', w / 2, 768, 21, fill='#f7e6c4', wght=700))
     return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}">{"".join(o)}</svg>\n'
 
 
