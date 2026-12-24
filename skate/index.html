@@ -32,9 +32,12 @@
 .use > * { margin: 0; }
 .decks { grid-column: span 7; background: #e2e5e3; padding: 5%; }
 .flyer { grid-column: span 5; container-type: inline-size; background: #f3e24b; color: var(--ink); font: 400 20px/1.02 Skate; display: flex; flex-direction: column; justify-content: space-between; gap: 28px; padding: clamp(20px, 2.6vw, 38px); white-space: nowrap; }
+.xerox { grid-column: span 5; background: #e9e9e6; }
+.block { grid-column: span 7; background: var(--pool); display: grid; align-items: center; }
+.xerox svg, .block svg { display: block; width: 100%; height: auto; }
 .wall { grid-column: 1 / -1; container-type: inline-size; background: var(--accent); color: #fff; font: 400 20px/1.1 Skate; padding: clamp(20px, 4vw, 56px); white-space: nowrap; overflow: hidden; }
 @media (max-width: 600px) { .edge { grid-template-columns: 1fr auto; gap: 0; } .edge input { grid-row: 1; grid-column: 1 / -1; } }
-@media (max-width: 760px) { .decks, .flyer { grid-column: 1 / -1; } }
+@media (max-width: 760px) { .decks, .flyer, .xerox, .block { grid-column: 1 / -1; } }
 .end { background: var(--ink); color: #e8ebe9; --rule: 1px solid #e8ebe955; }
 .end .button { background: var(--pool); color: var(--ink); border-color: var(--pool); }
 .end :focus-visible { outline-color: var(--pool); }
@@ -114,6 +117,27 @@
       <div style="font-size:39cqw;line-height:.95">BOWL<br>JAM</div>
       <div style="font-size:15.5cqw;font-variation-settings:'EDGE' 100">SATURDAY<br>TILL DARK</div>
       <div style="font-size:9.4cqw">BRING A HELMET<br>FREE TACOS</div>
+    </figure>
+    <figure class="xerox" role="img" aria-label="A worn photocopied poster: Sorry about your ledge">
+      <svg viewBox="0 0 600 800">
+        <filter id="drag" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0 .009" numOctaves="2" seed="8"/><feDisplacementMap in="SourceGraphic" scale="85" xChannelSelector="R" yChannelSelector="A"/></filter>
+        <filter id="toner" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".5" numOctaves="2" seed="3" result="n"/><feColorMatrix in="n" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  9 0 0 0 -2.6" result="grain"/><feTurbulence type="fractalNoise" baseFrequency=".012 .03" numOctaves="3" seed="21"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 12 0 0 -4.1" result="solid"/><feMerge result="ink"><feMergeNode in="grain"/><feMergeNode in="solid"/></feMerge><feComposite in="SourceGraphic" in2="ink" operator="in"/></filter>
+        <filter id="dust" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".35" numOctaves="2" seed="5" result="n"/><feColorMatrix in="n" values="0 0 0 0 .08  0 0 0 0 .08  0 0 0 0 .08  14 0 0 0 -8.6" result="s"/><feGaussianBlur in="SourceAlpha" stdDeviation="26" result="b"/><feComposite in="s" in2="b" operator="in"/></filter>
+        <g filter="url(#dust)"><path d="M90 150h240v50H90zM330 350h170v60H330zM100 610h110v90H100zM400 600h100v50H400z"/></g>
+        <g filter="url(#toner)"><g font-family="Skate" fill="#141414">
+          <text x="26" y="190" font-size="184" textLength="548" lengthAdjust="spacingAndGlyphs">SORRY</text>
+          <g filter="url(#drag)"><text x="60" y="338" font-size="196" textLength="480" lengthAdjust="spacingAndGlyphs">ABOUT</text></g>
+          <text x="26" y="530" font-size="230" textLength="548" lengthAdjust="spacingAndGlyphs">YOUR</text>
+          <text x="26" y="722" font-size="194" textLength="548" lengthAdjust="spacingAndGlyphs" style="font-variation-settings:'EDGE' 100">LEDGE</text></g></g>
+        <path d="M0 402h600M452 0v402M148 402v398" stroke="#0003" fill="none"/>
+        <path d="M60 752c90-20 260-8 470-16-160 8-300 10-420 26 120-6 220-4 330-8" fill="none" stroke="#141414" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+    </figure>
+    <figure class="block" role="img" aria-label="Drop in, in outlined letters cast as deep concrete blocks">
+      <svg viewBox="0 0 840 800"><g font-family="Skate" transform="translate(0 -10) skewY(-6)" fill="#f3e24b" stroke="#20262a" stroke-width="16" stroke-linejoin="round" paint-order="stroke">
+        <text x="40" y="410" font-size="318" textLength="690" data-deep="#1a5f92 62">DROP</text>
+        <text x="260" y="715" font-size="318" data-deep="#1a5f92 62">IN</text></g>
+      </svg>
     </figure>
     <figure class="wall" role="img" aria-label="A painted wall that says Skate Plaza"><div style="font-size:17cqw">SKATE PLAZA</div></figure>
   </div>

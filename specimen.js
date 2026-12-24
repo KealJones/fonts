@@ -125,3 +125,21 @@ for (const set of SPEC.characters) {
   }
   $('.sets').append(make('h3', { textContent: set.name }), grid);
 }
+
+// Block shadows: data-deep="colour depth, colour depth" stacks copies of the letters down and to the right
+document.querySelectorAll('[data-deep]').forEach(top => {
+  let from = 1;
+  const layers = top.dataset.deep.split(',').flatMap(part => {
+    const [colour, depth] = part.trim().split(' '), made = [];
+    for (; from <= depth; from++) {
+      const copy = top.cloneNode(true);
+      copy.removeAttribute('data-deep');
+      copy.setAttribute('fill', colour);
+      if (top.closest('[stroke]')) copy.setAttribute('stroke', colour);
+      copy.setAttribute('transform', `translate(${from} ${from})`);
+      made.push(copy);
+    }
+    return made;
+  });
+  top.before(...layers.reverse());
+});

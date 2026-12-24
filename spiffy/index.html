@@ -37,6 +37,13 @@ h2, .face, .line, .styles, .sizes dd, .stage b, .grid, .piece { letter-spacing: 
 .bill { grid-row: span 2; background: #f3ead6; border: 1px solid var(--ink); display: flex; flex-direction: column; justify-content: space-between; padding: 36px 0; min-height: 0; }
 .window { background: var(--green); color: var(--gold); display: grid; place-content: center; padding: 40px 0; }
 .label { background: var(--accent); color: #f3ead6; display: grid; place-items: center; padding: 28px; }
+/* Every letter is outlined in the paper's colour, so it takes a bite out of the one before it */
+.flip { grid-template-columns: 7fr 5fr; margin-top: clamp(16px, 2.5vw, 36px); }
+.piece svg { display: block; width: 100%; height: auto; font-family: Spiffy; }
+.banner { grid-column: 1 / -1; background: #f3ead6; }
+.squeeze { background: #e5a99b; display: grid; align-items: center; }
+.squeeze svg { fill: #6f2a23; }
+.squeeze g text { stroke: #e5a99b; stroke-width: 13; stroke-linejoin: round; paint-order: stroke; }
 .label svg { width: min(100%, 400px); }
 @media (max-width: 760px) { .use { grid-template-columns: 1fr; } .features { grid-template-columns: 1fr 1fr; } .features > :nth-child(3n + 1) { grid-column: 1 / -1; padding-bottom: 0; } .features > :not(:nth-child(3n + 1)) { border: 0; } .shot { height: 230px; font-size: 36vw; } }
 .end { background: var(--ink); color: var(--paper); --rule: 1px solid #ece0c855; }
@@ -135,6 +142,32 @@ h2, .face, .line, .styles, .sizes dd, .stage b, .grid, .piece { letter-spacing: 
     </figure>
     <figure class="piece label" role="img" aria-label="A round bottle label for Orange Soda">
       <svg viewBox="0 0 400 400"><circle cx="200" cy="200" r="196" fill="#d9b871"/><circle cx="200" cy="200" r="182" fill="none" stroke="#6f2a23" stroke-width="4"/><g fill="#6f2a23" text-anchor="middle" font-family="Spiffy" font-weight="1000"><path id="arc" d="M56 200a144 144 0 0 1 288 0" fill="none"/><text font-size="38"><textPath href="#arc" startOffset="50%">COLD AS YOUR EX</textPath></text><text x="200" y="184" font-size="76">Orange</text><text x="200" y="272" font-size="88" style="font-variation-settings:'WONK' 1">SODA</text><text x="200" y="324" font-size="30" font-weight="600">Now with orange</text></g></svg>
+    </figure>
+  </div>
+  <div class="use flip">
+    <figure class="piece" style="background:#86a58d" role="img" aria-label="Block letters with a deep two-colour shadow: Simply hotsy totsy tonight!">
+      <svg viewBox="0 0 700 672"><g transform="translate(0 38) skewY(-8)" text-anchor="middle" font-size="205" style="font-stretch:75%">
+        <text x="300" y="112" font-size="70" fill="#f3ead6" style="font-weight:420;font-stretch:120%">Simply</text>
+        <path d="M96 536h110v88H96l30-44zM494 502h118l-30 44 30 44H494z" fill="#4d1a15"/><path d="M150 512h400v90H150z" fill="#6f2a23"/>
+        <text x="338" y="312" fill="#f3ead6" data-deep="#d9b871 14, #6f2a23 26, #55735c 36">HOTSY</text>
+        <text x="338" y="478" fill="#f3ead6" data-deep="#d9b871 14, #6f2a23 26, #55735c 36">TOTSY</text>
+        <text x="350" y="585" font-size="78" fill="#f3ead6" style="font-stretch:110%">TONIGHT!</text></g>
+        <path fill="#d9b871" d="M80 76Q80 120 124 120Q80 120 80 164Q80 120 36 120Q80 120 80 76"/><path fill="#d9b871" d="M628 418Q628 470 680 470Q628 470 628 522Q628 470 576 470Q628 470 628 418"/><path fill="#f3ead6" d="M560 36Q560 62 586 62Q560 62 560 88Q560 62 534 62Q560 62 560 36"/><path fill="#f3ead6" d="M38 306Q38 330 62 330Q38 330 38 354Q38 330 14 330Q38 330 38 306"/><path fill="#f3ead6" d="M664 310Q664 330 684 330Q664 330 664 350Q664 330 644 330Q664 330 664 310"/>
+      </svg>
+    </figure>
+    <figure class="piece squeeze" role="img" aria-label="A poster packed edge to edge: Tell your mother I said hello. She will know what it means.">
+      <svg viewBox="0 0 640 768"><g font-size="205">
+        <g style="font-stretch:63%"><text x="39" y="190">T</text><text x="96" y="190">E</text><text x="138" y="190">L</text><text x="179" y="190">L</text><text x="245" y="190">Y</text><text x="304" y="190">O</text><text x="457" y="190">U</text><text x="522" y="190">R</text></g>
+        <g style="font-stretch:82%"><text x="40" y="334">M</text><text x="157" y="334">O</text><text x="307" y="334">T</text><text x="377" y="334">H</text><text x="456" y="334">E</text><text x="507" y="334">R</text></g>
+        <g style="font-stretch:129%"><text x="40" y="478">I</text><text x="138" y="478">S</text><text x="289" y="478">A</text><text x="415" y="478">I</text><text x="458" y="478">D</text></g>
+        <g style="font-stretch:139%"><text x="40" y="622">H</text><text x="174" y="622">E</text><text x="262" y="622">L</text><text x="347" y="622">L</text><text x="431" y="622">O</text></g></g>
+        <text x="320" y="708" font-size="29" text-anchor="middle" style="font-weight:700">She will know what it means.</text>
+      </svg>
+    </figure>
+    <figure class="piece banner" role="img" aria-label="Better 2 late than never, with a huge outlined 2 and a red dot that says late">
+      <svg viewBox="0 0 1400 560"><text x="650" y="462" font-size="560" text-anchor="middle" fill="#f3ead6" stroke="#4c8068" stroke-width="44" stroke-linejoin="round" paint-order="stroke" data-deep="#20352c 50">2</text>
+        <circle cx="850" cy="300" r="122" fill="#c04a2f"/><text transform="translate(850 333) skewY(-8)" font-size="98" text-anchor="middle" fill="#f3ead6" style="font-stretch:75%">late</text>
+        <g fill="#20352c" font-size="122"><text x="465" y="342" text-anchor="end">Better</text><text x="1010" y="278">than</text><text x="1010" y="400">never</text></g></svg>
     </figure>
   </div>
 </section>
