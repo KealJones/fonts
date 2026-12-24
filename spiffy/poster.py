@@ -151,21 +151,21 @@ def ham(x, y, turn, scale):
 
 
 def hat(x, y, turn, scale):
-    """A tall one with a lean to it, an ace in the band."""
-    crown = 'M-70-6C-66-52-92-84-84-128C-78-164-58-188-58-196C-62-226-10-246 34-242C78-240 118-222 108-196C96-172 84-160 82-126C80-88 66-56 72-6Q0 18-70-6z'
-    brim = 'M-150-30C-170-8-138 14-104 20Q0 40 104 20C140 14 172-10 148-34C132-18 104-8 72-6Q0 12-70-6C-104-8-134-16-150-30z'
-    band = [(-73, -26, -84, -80), (74, -26, 75, -80)]
-    cell = []
-    for row in (0, 1):
-        for c in range(row, 8, 2):  # checks that follow the band round the front of the hat
-            def at(u, v):
-                (ax, ay, bx, by), (cx, cy, ex, ey) = band
-                return (ax + (bx - ax) * v) * (1 - u) + (cx + (ex - cx) * v) * u, (ay + (by - ay) * v) + 60 * u * (1 - u)
-            cell.append([at((c + a) / 8, (row + b) / 2) for a, b in ((0, 0), (.5, 0), (1, 0), (1, 1), (.5, 1), (0, 1))])
-    strip = [at(k / 12, 0) for k in range(13)] + [at(k / 12, 1) for k in range(12, -1, -1)]
-    return f'''<g transform="translate({x} {y}) rotate({turn}) scale({scale})" stroke-linejoin="round" stroke-linecap="round"><path d="{crown}{brim}" fill="{CREAM}" stroke="{CREAM}" stroke-width="26"/>
-{card(118, -92, 24, 'A', INK, .95)}<path d="{crown}{brim}" fill="{INK}" stroke="{INK}" stroke-width="8"/>{path([strip], CREAM)}{path(cell, RED)}
-<path d="M-60-150C-58-172-44-188-36-202M-63-126v4" stroke="{CREAM}" stroke-width="8" fill="none"/></g>'''
+    """A top hat seen a little from above, with an ace tucked in the checkered band."""
+    half = lambda y: 70 + 26 * (y / -190) ** 2  # the sides flare out toward the top
+    ys = [-190 * k / 20 for k in range(21)]
+    side = lambda m: ' '.join(f'{m * half(y):.1f} {y:.1f}' for y in (ys if m < 0 else ys[::-1]))
+    crown = f'M{side(-1)}A96 24 0 0 1 96-190L{side(1)}A70 18 0 0 1-70 0z'
+    brim = 'M-160-26C-176-4-120 30 0 30S176-4 160-26C152-42 128-34 118-22C100-6 60 2 0 2S-100-6-118-22C-128-34-152-42-160-26z'
+    front = lambda u, y: (half(y) * math.sin(u), y + 18 * math.cos(u))
+    turns = [math.pi * (k / 24 - .5) for k in range(25)]
+    band = [front(u, -14) for u in turns] + [front(u, -58) for u in turns[::-1]]
+    checks = [[front(turns[a], y) for a in range(c * 3, c * 3 + 4)] + [front(turns[a], y - 22) for a in range(c * 3 + 3, c * 3 - 1, -1)]
+              for row, y in enumerate((-14, -36)) for c in range(row, 8, 2)]
+    return f'''<g transform="translate({x} {y}) rotate({turn}) scale({scale})" stroke-linejoin="round" stroke-linecap="round"><path d="{crown}{brim}" fill="{CREAM}" stroke="{CREAM}" stroke-width="30"/>
+<path d="{brim}" fill="{INK}" stroke="{INK}" stroke-width="8"/><path d="{crown}" fill="{INK}" stroke="{INK}" stroke-width="8"/>
+<ellipse cy="-190" rx="86" ry="17" fill="none" stroke="{CREAM}" stroke-width="5"/><path d="M-72-150Q-66-120-62-84M-54-148v8" stroke="{CREAM}" stroke-width="7" fill="none"/>
+{card(36, -82, 14, 'A', INK, .95)}{path([band], CREAM, f'stroke="{INK}" stroke-width="7"')}{path(checks, RED)}</g>'''
 
 
 def card(x, y, turn, letter, ink, scale=1):
@@ -202,7 +202,7 @@ def poster():
     edge = affinity.affine_transform(body.buffer(13).simplify(.4), [s, 0, 0, s, mx, my])
     o.append(path(loops(edge), CREAM, 'fill-rule="evenodd"'))
     o.append(f'<g transform="translate({mx} {my}) scale({s})">{art}</g>')
-    o.append(hat(mx + 318 * s, my + 38 * s, -13, .56))
+    o.append(hat(mx + 318 * s, my + 60 * s, -12, .6))
     o.append(ham(478, 436, -20, .62))
 
     o += [pen(p, w) for p, w in (
