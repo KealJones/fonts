@@ -34,7 +34,8 @@ h2, .face, .line, .styles, .sizes dd, .stage b, .grid, .piece { letter-spacing: 
 .use { display: grid; grid-template-columns: 5fr 7fr; gap: clamp(16px, 2.5vw, 36px); }
 .piece { container-type: inline-size; overflow: hidden; font-weight: 1000; text-align: center; margin: 0; }
 .piece div { line-height: 1.02; }
-.bill { grid-row: span 2; background: #f3ead6; border: 1px solid var(--ink); display: flex; flex-direction: column; justify-content: space-between; padding: 36px 0; min-height: 0; }
+.bill { grid-row: span 2; }
+.bill img { display: block; width: 100%; height: auto; }
 .window { background: var(--green); color: var(--gold); display: grid; place-content: center; padding: 40px 0; }
 .label { background: var(--accent); color: #f3ead6; display: grid; place-items: center; padding: 28px; }
 /* Every letter is outlined in the paper's colour, so it takes a bite out of the one before it */
@@ -126,15 +127,7 @@ h2, .face, .line, .styles, .sizes dd, .stage b, .grid, .piece { letter-spacing: 
 <section id="use">
   <h2>In use</h2>
   <div class="use">
-    <figure class="piece bill" role="img" aria-label="A theatre bill: Tonight only, The Amazing Kealin!t will levitate a ham">
-      <div style="font-size:21cqw;font-stretch:58%">TONIGHT ONLY</div>
-      <div style="font-size:8cqw;font-weight:300">The one, the amazing</div>
-      <div style="font-size:33cqw;font-stretch:78%;font-variation-settings:'FLAR' 60;color:var(--accent)">Kealin!t</div>
-      <div style="font-size:9.5cqw;font-stretch:75%">will, without wires or mirrors,</div>
-      <div style="font-size:35cqw;font-stretch:58%;line-height:.92">LEVITATE<br>A HAM</div>
-      <div style="font-size:16cqw">!D</div>
-      <div style="font-size:6.6cqw;font-weight:500">Doors at 8. Bring your own ham.</div>
-    </figure>
+    <figure class="piece bill"><img src="poster.svg" width="600" height="1120" alt="A worn red theatre poster: The one, the amazing Mackie, tonight only, levitates a ham. A grinning cartoon Macintosh in a top hat floats a ham above his finger. No wires, no mirrors, no refunds. Doors at 8. Bring your own ham."></figure>
     <figure class="piece window" role="img" aria-label="Gold lettering on a shop window: Fine Hats, blocked and steamed">
       <div style="font-size:8cqw;font-weight:400;font-stretch:140%">Quigley &amp; Son</div>
       <div style="font-size:25cqw;font-feature-settings:'ss01'">Fine Hats</div>

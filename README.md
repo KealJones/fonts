@@ -55,6 +55,7 @@ cd ../spiffy
 python3 build.py .                        # Spiffy.ttf, about 20 seconds
 python3 check.py Spiffy.ttf               # stray holes, touching letters and kinks, about a minute and a half
 python3 parts.py .                        # Letter-parts.html, what the parts of letters are called
+python3 poster.py                         # poster.svg, the "Tonight only" poster on the specimen page
 
 cd ..
 python3 icons.py                          # the favicons
@@ -66,3 +67,5 @@ Skate's letters are in `G` in `skate/build.py`, with the rules they follow at th
 ## License
 
 [SIL Open Font License 1.1](LICENSE), for the fonts and the code that builds them. Use them for anything, change them, and keep the copyright notice with them. The one thing nobody can do is sell the fonts by themselves.
+
+Mackie, the little computer in `spiffy/mackie.svg` and on the poster, is not part of that. He is © Keal Jones, all rights reserved.
