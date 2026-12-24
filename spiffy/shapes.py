@@ -191,32 +191,6 @@ def even(edge, start, end, w0, w1, slide=0):
     return points(least_squares(off, guess, bounds=([0.05, 0, 0.2, -1], [0.95, 0.95, 0.98, 1])).x)
 
 
-def ribbon(path, w, n=6):
-    """A stroke of even width along a path. `path` is a list of (x, y, direction in degrees, handle back, handle forward)."""
-    middle = []
-    for (ax, ay, at, _, af), (bx, by, bt, bb, _) in zip(path, path[1:]):
-        go, come = math.radians(at), math.radians(bt)
-        c = ((ax, ay), (ax + af * math.cos(go), ay + af * math.sin(go)), (bx - bb * math.cos(come), by - bb * math.sin(come)), (bx, by))
-        t = np.linspace(0, 1, n + 1)[1 if middle else 0 :]
-        a, b, d, e = np.array(c, float)
-        slope = 3 * (1 - t[:, None]) ** 2 * (b - a) + 6 * (t * (1 - t))[:, None] * (d - b) + 3 * t[:, None] ** 2 * (e - d)
-        middle += list(zip(cubic(c, t), slope / np.hypot(*slope.T)[:, None]))
-
-    def side(sign):
-        spots = [(q + sign * w / 2 * np.array([-v[1], v[0]]), v) for q, v in middle]
-        out = [('c', *spots[0][0])]
-        for (a, u), (b, v) in zip(spots, spots[1:]):
-            # The handle sits where the two directions cross.
-            turn, far = u[0] * v[1] - u[1] * v[0], math.dist(a, b)
-            k = ((b - a)[0] * v[1] - (b - a)[1] * v[0]) / turn if abs(turn) > 0.02 else far / 2
-            k = min(max(k, far * 0.3), far * 0.7)  # where the bend flips they may cross miles away
-            out += [('o', *(a + k * u)), ('s', *b)]
-        out[-1] = ('c', *out[-1][1:])
-        return out
-
-    return side(-1) + side(1)[::-1]
-
-
 @functools.cache
 def spine(left, right, w, h, flat):
     """The two edges of the middle of an S, each as the four points of a cubic. `left` and `right` are where they start and end, always
