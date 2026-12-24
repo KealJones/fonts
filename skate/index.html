@@ -69,7 +69,7 @@
 </section>
 
 <section class="tester" id="try">
-  <div class="line" contenteditable="true" spellcheck="false" role="textbox" aria-multiline="true" aria-label="Type here to try Skate">DROP IN OR GO HOME</div>
+  <div class="line" contenteditable="true" spellcheck="false" role="textbox" aria-multiline="true" aria-label="Type here to try Skate">SKATE TILL THE LIGHTS GO OUT</div>
   <div class="panel"></div>
   <div class="actions"></div>
 </section>
@@ -128,6 +128,7 @@
     <table>
       <tr><td>Edge, EDGE</td><td>0, quarter pipes, to 100, launch ramps</td></tr>
       <tr><td>Characters</td><td>A to Z. Lowercase keys type capitals too. No numbers or punctuation yet.</td></tr>
+      <tr><td>Wide T, ss01</td><td>Longer arms, easier to read at small sizes</td></tr>
       <tr><td>Format</td><td>Variable TrueType, one file</td></tr>
       <tr><td>Started</td><td>As a design school project</td></tr>
     </table>
@@ -150,10 +151,11 @@ const SPEC = {
   fit: 0.12,
   first: 'S',
   axes: [{ tag: 'EDGE', name: 'Edge', min: 0, max: 100, value: 0 }],
+  features: [{ tag: 'ss01', name: 'Wide T' }],
   colours: [['#20262a', '#e8ebe9'], ['#1a5f92', '#ffffff'], ['#f3e24b', '#20262a'], ['#7fc4dc', '#20262a'], ['#ffffff', '#000000']],
   styles: [{ name: 'SMOOTH', EDGE: 0 }, { name: 'HALFWAY', EDGE: 50 }, { name: 'SHARP', EDGE: 100 }],
   nameOf: (c) => `Capital ${c}`,
-  characters: [{ name: 'Capitals', items: [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'] }],
+  characters: [{ name: 'Capitals', items: [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'] }, { name: 'Alternates', items: [{ text: 'T', name: 'Wide T', how: 'Set ss01', feature: 'ss01' }] }],
 };
 const edge = document.getElementById('edge');
 (edge.oninput = () => (document.getElementById('name').style.fontVariationSettings = `'EDGE' ${edge.value}`))();

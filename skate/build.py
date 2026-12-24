@@ -78,6 +78,7 @@ G={
 'R':(126,[P([arm,leg,(126,0),(102,0),legi,(47,59)]+FOOT),eye]),
 'S':(122,[FLAG+[(47,137.5),(122,161.4),(122,148),(47,122.6),(47,70),(98,88),(122,88),bowl(122),C((13,0),(18,2.5),(22,6),(24,13.4),(13,0),(24,13.4)),bowli(122),(98,75),(47,56),(23,56)]]),
 'T':(68,[[(0,126.4),(0,139.8),(68,161.4),(68,148.0),(47,141.3),(47,0),ramp(23),(23,133.7)]]),   # the standard 23 slab carried straight through the stem. The right arm is 21, because 23 looks longer than the left. A notch on the right makes it an r (long arm) or an I (short arm)
+'T.alt':(81,[[(0,122.3),(0,135.7),(81,161.4),(81,148.0),(54,139.4),(54,0),ramp(30),(30,131.8)]]),   # stylistic set 1: longer arms, for small sizes and words full of I and T
 'U':(122.5,[FLAG+[(47,13.4),bowli(122.5),(98.5,153.8),(122.5,162),bowl(122.5),ramp(23)]]),
 'V':(122,[FLAG+[(47,46),(98,153.6),(122,162),(48,0),ramp(23)]]),
 'W':(166.4,[FLAG+[(47,13.4),(82.5,27),(82.5,155),(106.5,162.8),(106.5,13.4),(142.4,27),(142.4,155),(166.4,162.8),(166.4,0),(142.4,0),(142.4,13.4),(106.5,0),(82.5,0),(82.5,13.4)]+FOOT]),
@@ -145,7 +146,7 @@ def kerning():
     return out
 def build(out='Skate.ttf'):
     order=['.notdef','space']+sorted(G); fb=FontBuilder(1000,isTTF=True); fb.setupGlyphOrder(order)
-    fb.setupCharacterMap({32:'space',**{ord(k):c for c in G for k in (c,c.lower())}})
+    fb.setupCharacterMap({32:'space',**{ord(k):c for c in G if len(c)==1 for k in (c,c.lower())}})
     gl={'.notdef':TTGlyphPen(None).glyph(),'space':TTGlyphPen(None).glyph()}; var={}; adv={'.notdef':500,'space':round(70*K)}
     for c,(wd,cons) in G.items():
         sb=LSB.get(c,SB); a,b=glyphs(cons,sb); assert len(a.coordinates)==len(b.coordinates),c
@@ -156,6 +157,6 @@ def build(out='Skate.ttf'):
     fb.setupHorizontalHeader(ascent=800,descent=-200)
     fb.setupNameTable({'familyName':'Skate','styleName':'Regular','uniqueFontIdentifier':'Skate-1','fullName':'Skate','psName':'Skate-Regular','version':'Version 0.100','copyright':'Copyright 2026 Keal Jones (https://github.com/KealJones/fonts)','licenseDescription':'This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: https://openfontlicense.org','licenseInfoURL':'https://openfontlicense.org'})
     fb.setupFvar([('EDGE',0,0,100,'Edge')],[{'location':{'EDGE':v},'stylename':n} for v,n in ((0,'Smooth'),(100,'Sharp'))])
-    fb.setupGvar(var); fb.setupOS2(sTypoAscender=800,sTypoDescender=-200,usWinAscent=800,usWinDescent=200,sCapHeight=700,fsSelection=0x40); fb.setupPost(); fb.addOpenTypeFeatures('feature kern {\n'+''.join(f'pos {a} {b} {round(k*K)};\n' for (a,b),k in kerning().items())+'} kern;'); fb.save(out)
+    fb.setupGvar(var); fb.setupOS2(sTypoAscender=800,sTypoDescender=-200,usWinAscent=800,usWinDescent=200,sCapHeight=700,fsSelection=0x40); fb.setupPost(); fb.addOpenTypeFeatures('feature ss01 { sub T by T.alt; } ss01;\nfeature kern {\n'+''.join(f'pos {a} {b} {round(k*K)};\n' for (a,b),k in kerning().items())+'} kern;'); fb.save(out)
 if __name__=='__main__':
     build()

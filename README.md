@@ -12,6 +12,8 @@ All caps, built like a skate park: a slab on top of every stem, a ramp at its fo
 | --- | --- | --- | --- |
 | Edge | `EDGE` | 0, quarter pipes | 100, launch ramps |
 
+`ss01` swaps in a T with longer arms, which is easier to read at small sizes.
+
 ## [Spiffy](spiffy/)
 
 ![Spiffy at a few weights and widths](spiffy/preview.png)
