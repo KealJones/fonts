@@ -371,7 +371,7 @@ def soda():
     # the band along the bottom
     band = box(9, 412, w - 9, 456)
     coin = Point(62, 416).buffer(45)
-    cent = unary_union([word('5c', 60, 434, 40), LineString([(80, 386), (74, 442)]).buffer(2.8)])
+    cent = word('5¢', 62, 436, 40)
     out.append(group('Band', ink(band, BLACK, 1.2), ink(word('NOW WITH ORANGE', 124, 445, 23, 'start', wdth=92), PAPER, .5), ink(word('The pop for all purposes', w - 26, 443, 17.5, 'end', wght=560, wdth=104), PAPER, .3)))
     out.append(group('Price', ink(coin.buffer(7), PAPER), ink(coin, BLACK), ink(coin.buffer(-5), ORANGE), ink(cent, PAPER, .5)))
 

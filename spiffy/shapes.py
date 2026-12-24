@@ -1097,6 +1097,15 @@ def _(p):
     return [*ess(p, wide, wide * 0.95, 0, 750, WAIST + 30, p.w * 0.95, p.h * 0.95), stem(p, wide / 2 - w / 2, 650, 840, w=w), stem(p, wide / 2 - w / 2, -90, 100, w=w)]
 
 
+@letter('cent', '¢', side='rd')
+def _(p):
+    """Like the dollar sign: the stroke only shows above and below. It fits between the baseline and the top of the numbers."""
+    p, wide = p.small(), p.x(420)
+    w, gap = p.w * 0.6, 100
+    x = wide / 2 - w / 2
+    return [cee(p, wide, gap, CAP - gap), stem(p, x, CAP - gap - p.h * 0.6, CAP, w=w), stem(p, x, 0, gap + p.h * 0.6, w=w)]
+
+
 @letter('percent', '%', side='rr')
 def _(p):
     r = p.x(290)

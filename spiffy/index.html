@@ -181,7 +181,7 @@ h1 {
 </main>
 
 <script>
-const NAMES = { '!': 'Exclamation mark', '"': 'Straight double quote', '#': 'Number sign', $: 'Dollar sign', '%': 'Percent sign', '&': 'Ampersand', "'": 'Straight single quote', '(': 'Left parenthesis', ')': 'Right parenthesis', '*': 'Asterisk', '+': 'Plus sign', ',': 'Comma', '-': 'Hyphen', '.': 'Period', '/': 'Slash', ':': 'Colon', ';': 'Semicolon', '=': 'Equals sign', '?': 'Question mark', '@': 'At sign', '[': 'Left bracket', '\\': 'Backslash', ']': 'Right bracket', _: 'Underscore', '–': 'En dash', '—': 'Em dash', '‘': 'Left single quote', '’': 'Right single quote', '“': 'Left double quote', '”': 'Right double quote', '•': 'Bullet' };
+const NAMES = { '!': 'Exclamation mark', '"': 'Straight double quote', '#': 'Number sign', $: 'Dollar sign', '¢': 'Cent sign', '%': 'Percent sign', '&': 'Ampersand', "'": 'Straight single quote', '(': 'Left parenthesis', ')': 'Right parenthesis', '*': 'Asterisk', '+': 'Plus sign', ',': 'Comma', '-': 'Hyphen', '.': 'Period', '/': 'Slash', ':': 'Colon', ';': 'Semicolon', '=': 'Equals sign', '?': 'Question mark', '@': 'At sign', '[': 'Left bracket', '\\': 'Backslash', ']': 'Right bracket', _: 'Underscore', '–': 'En dash', '—': 'Em dash', '‘': 'Left single quote', '’': 'Right single quote', '“': 'Left double quote', '”': 'Right double quote', '•': 'Bullet' };
 const alt = (text, name, feature) => ({ text, name, how: `Set ${feature}`, feature });
 const SPEC = {
   fit: 0.13,
@@ -200,7 +200,7 @@ const SPEC = {
     { name: 'Capitals', items: [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'] },
     { name: 'Lowercase', items: [...'abcdefghijklmnopqrstuvwxyz'] },
     { name: 'Figures', items: [...'0123456789'] },
-    { name: 'Marks', items: [...'&@$%#!?*()[]/\\.,:;“”‘’"\'-–—_+=•'] },
+    { name: 'Marks', items: [...'&@$¢%#!?*()[]/\\.,:;“”‘’"\'-–—_+=•'] },
     { name: 'Alternates', items: [alt('A', 'Pointy A', 'ss01'), ...[...'CGOQS'].map((c) => alt(c, `Narrow ${c}`, 'ss02')), alt('@', 'Narrow at sign', 'ss02'), { text: '!D', name: 'Wink', how: 'Type !D' }] },
   ],
 };
