@@ -479,19 +479,6 @@ def _(p):
     return ess(p, p.x(BIG + 10), p.x(SMALL + 45), -10, 760, WAIST + 30, p.w, p.h)  # nudged up and out, or it slides off to the right
 
 
-@letter('S.alt', side='rr')
-def _(p):
-    """The show-off: a bigger S that curls in at the top and sweeps back under itself. Stylistic set 3."""
-    x = lambda v: v * (0.72, 1, 1.35)[p.wide + 1]
-    k = (0.8, 1, 1.2)[p.wide + 1]
-    w = min(p.w * 0.95, 152) if p.heavy else p.w
-    path = [
-        (445, 710, -88, 0, 60), (570, 600, 0, 75, 80), (705, 745, 90, 85, 120), (430, 945, 180, 170, 180), (110, 660, 270, 150, 160),
-        (405, 385, -26, 170, 170), (755, 55, 270, 180, 190), (370, -225, 180, 210, 250), (-95, 15, 85, 150, 110), (100, 150, -8, 105, 0),
-    ]
-    return [ribbon([(x(a), b, c, d * k, e * k) for a, b, c, d, e in path], w)]
-
-
 @letter('T', tilt=0.7, side='dd')
 def _(p):
     wide = p.x(425)

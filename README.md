@@ -29,7 +29,7 @@ Extras:
 
 - `!D` types the winking face from the logo
 - 3 to 14 underscores after a word draw a stroke back under it
-- `ss01` pointy A, `ss02` perfect-circle O C G Q @, `ss03` show-off S, `salt` all three
+- `ss01` pointy A, `ss02` perfect-circle O C G Q @, `salt` both
 
 ## On a web page
 

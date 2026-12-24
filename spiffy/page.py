@@ -43,7 +43,6 @@ button[aria-pressed=true] { background: var(--b, #f2b632); color: var(--i, #1d14
   <button id="wiggle" type="button" aria-pressed="false">Wiggle</button>
   <button id="point" type="button" aria-pressed="false">Pointy A</button>
   <button id="circles" type="button" aria-pressed="false">Circles</button>
-  <button id="sassy" type="button" aria-pressed="false">Show-off S</button>
   <button id="colours" type="button">Colours</button>
 </div>
 <main>
@@ -65,9 +64,9 @@ for (const id of ['w', 'd', 'k', 'f']) $(id).oninput = () => (wiggle(false), sho
 $('wiggle').onclick = () => wiggle($('wiggle').getAttribute('aria-pressed') !== 'true');
 const colours = [['#f2b632', '#1d1410'], ['#f4ede0', '#c8321f'], ['#17324d', '#f6d8a8'], ['#d9482b', '#fbeed3'], ['#2f6b4f', '#ffd9c2'], ['#ffffff', '#000000']];
 const pressed = (id) => $(id).getAttribute('aria-pressed') === 'true';
-for (const id of ['point', 'circles', 'sassy']) $(id).onclick = () => {
+for (const id of ['point', 'circles']) $(id).onclick = () => {
   $(id).setAttribute('aria-pressed', !pressed(id));
-  document.body.style.fontFeatureSettings = `'ss01' ${+pressed('point')}, 'ss02' ${+pressed('circles')}, 'ss03' ${+pressed('sassy')}`;
+  document.body.style.fontFeatureSettings = `'ss01' ${+pressed('point')}, 'ss02' ${+pressed('circles')}`;
 };
 let c = 0;
 $('colours').onclick = () => {
@@ -75,12 +74,11 @@ $('colours').onclick = () => {
   document.body.style.setProperty('--b', b);
   document.body.style.setProperty('--i', i);
 };
-for (const [w, d, t, f = 0] of [[1000, 100, 'Sassy, huh?'], [1000, 50, 'Tonight only! The amazing Kealin!t'], [1, 100, 'Thinner than a hair !D'], [250, 75, 'Orange soda & a jukebox'], [500, 100, 'Quick jazzy foxes vex Bob'], [800, 125, 'Bowling alley'], [1000, 150, 'Big ol’ sign'], [1000, 80, 'Wide on top', 100], [1000, 80, 'Bell bottoms', -100], [1000, 100, 'SWOOSH______'], [1000, 100, 'SWOOSH______', 100], [1000, 100, 'SWOOSH______', -100]]) {
+for (const [w, d, t, f = 0] of [[1000, 50, 'Tonight only! The amazing Kealin!t'], [1, 100, 'Thinner than a hair !D'], [250, 75, 'Orange soda & a jukebox'], [500, 100, 'Quick jazzy foxes vex Bob'], [800, 125, 'Bowling alley'], [1000, 150, 'Big ol’ sign'], [1000, 80, 'Wide on top', 100], [1000, 80, 'Bell bottoms', -100], [1000, 100, 'SWOOSH______'], [1000, 100, 'SWOOSH______', 100], [1000, 100, 'SWOOSH______', -100]]) {
   const e = document.createElement('div');
   e.className = 'row';
   e.textContent = t;
   e.style.fontVariationSettings = `'wght' ${w}, 'wdth' ${d}, 'WONK' var(--k), 'FLAR' ${f}`;
-  if (t.startsWith('Sassy')) e.style.cssText += "font-feature-settings: 'ss03'; margin: .2em 0 .1em";
   if (t.startsWith('SW')) e.style.marginBottom = '.1em';
   $('rows').append(e);
 }
