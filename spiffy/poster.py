@@ -189,9 +189,11 @@ def poster():
     o += [checks(28, 30, 2, 22), checks(W - 46, 30, 2, 22)]
 
     # Headline: the bottom of one word is the top of the next
-    wave = lambda t: 196 + 48 * math.sin(math.pi * t) - 34 * t
-    o.append(path(bend('TONIGHT', 62, 538, lambda t: 78 + 40 * math.sin(math.pi * t) - 26 * t, wave, slant=32, wdth=62), CREAM))
-    o.append(path(bend('ONLY', 62, 538, lambda t: wave(t) + 13, lambda t: 430 - 44 * math.sin(math.pi * t) - 66 * t, slant=20, wdth=72), CREAM))
+    wave = lambda t: 218 + 30 * math.sin(math.pi * t) - 34 * t
+    tonight = d(bend('TONIGHT', 56, 532, lambda t: 80 + 14 * math.sin(math.pi * t) - 26 * t, wave, slant=32, wdth=62))
+    o.append(f'<path id="t" d="{tonight}" fill="{INK}" stroke="{INK}" stroke-width="5" stroke-linejoin="round"/>')
+    o += [f'<use href="#t" x="{k}" y="{k}"/>' for k in range(1, 15)] + [path(tonight, CREAM)]
+    o.append(path(bend('ONLY', 62, 538, lambda t: wave(t) + 27, lambda t: 430 - 44 * math.sin(math.pi * t) - 66 * t, slant=20, wdth=72), GOLD))
     o.append(line('The one, the amazing Mackie', 288, 54, 16, wght=640))
 
     # Mackie, with a cream edge like a cut-out photo
@@ -205,7 +207,7 @@ def poster():
 
     o += [pen(p, w) for p, w in (
         ('M74 58l-8-28l17 13l10-22l12 19l18-12l-4 28zM76 66l44-8', 3.5),                             # crown
-        ('M426 42q44 0 84-14M436 52q34-1 60-9M462 60q12-1 20-3', 5),                                  # brush
+        ('M426 42q44 0 84-14M436 52q34-1 60-9', 5),                                  # brush
         ('M422 508q-9 11 0 24M405 512q-7 9 0 17M488 512q9 11 0 24M505 514q7 9 0 17', 4),             # lift
         ('M34 500c-10 34 26 40 22 16c-4-20-30 4-16 40c6 16 16 26 24 32M64 588l-18 0M64 588l-2-18', 4),  # loopy arrow
         ('M552 342l14-16M566 362l18-6', 4),
