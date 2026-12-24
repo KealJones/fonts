@@ -55,7 +55,7 @@ cd ../spiffy
 python3 build.py .                        # Spiffy.ttf, about 20 seconds
 python3 check.py Spiffy.ttf               # stray holes, touching letters and kinks, about a minute and a half
 python3 parts.py .                        # Letter-parts.html, what the parts of letters are called
-python3 poster.py                         # poster.svg, the "Tonight only" poster on the specimen page
+python3 poster.py                         # poster.svg, soda.svg and mother.svg, the posters on the specimen page
 
 cd ..
 python3 icons.py                          # the favicons

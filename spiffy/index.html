@@ -37,14 +37,10 @@ h2, .face, .line, .styles, .sizes dd, .stage b, .grid, .piece { letter-spacing: 
 .bill { grid-row: span 2; }
 .bill img { display: block; width: 100%; height: auto; }
 .window { background: var(--green); color: var(--gold); display: grid; place-content: center; padding: 40px 0; }
-/* Every letter is outlined in the paper's colour, so it takes a bite out of the one before it */
 .flip { grid-template-columns: 7fr 5fr; margin-top: clamp(16px, 2.5vw, 36px); }
 .piece svg { display: block; width: 100%; height: auto; font-family: Spiffy; }
 .banner { grid-column: 1 / -1; background: #f3ead6; }
-.squeeze { background: #e5a99b; display: grid; align-items: center; }
-.squeeze svg { fill: #6f2a23; }
-.squeeze g text { stroke: #e5a99b; stroke-width: 13; stroke-linejoin: round; paint-order: stroke; }
-.label svg { height: 100%; }
+.label img, .squeeze img { display: block; width: 100%; height: 100%; object-fit: cover; }
 @media (max-width: 760px) { .use { grid-template-columns: 1fr; } .features { grid-template-columns: 1fr 1fr; } .features > :nth-child(3n + 1) { grid-column: 1 / -1; padding-bottom: 0; } .features > :not(:nth-child(3n + 1)) { border: 0; } .shot { height: 230px; font-size: 36vw; } }
 .end { background: var(--ink); color: var(--paper); --rule: 1px solid #ece0c855; }
 .end .button { background: var(--paper); color: var(--ink); border-color: var(--paper); }
@@ -132,46 +128,20 @@ h2, .face, .line, .styles, .sizes dd, .stage b, .grid, .piece { letter-spacing: 
       <div style="font-size:25cqw;font-feature-settings:'ss01'">Fine Hats</div>
       <div style="font-size:6cqw;font-weight:300;margin-top:.5em">Blocked, steamed and talked about</div>
     </figure>
-    <figure class="piece label" role="img" aria-label="An old tin soda sign: a giant bottle cap that says Drink Orange Soda, cold as your ex, now with orange, next to a fizzing bottle, for five cents">
-      <svg viewBox="0 0 680 480" preserveAspectRatio="xMidYMid slice"><path fill="#ef7d22" d="M0 0h680v480H0z"/><path fill="#f9b43a" opacity=".55" d="M330 250L1030 250L1021 360zM330 250L996 466L954 568zM330 250L896 661L825 745zM330 250L741 816L648 874zM330 250L546 916L440 941zM330 250L330 950L220 941zM330 250L114 916L12 874zM330 250L-81 816L-165 745zM330 250L-236 661L-294 568zM330 250L-336 466L-361 360zM330 250L-370 250L-361 140zM330 250L-336 34L-294 -68zM330 250L-236 -161L-165 -245zM330 250L-81 -316L12 -374zM330 250L114 -416L220 -441zM330 250L330 -450L440 -441zM330 250L546 -416L648 -374zM330 250L741 -316L825 -245zM330 250L896 -161L954 -68zM330 250L996 34L1021 140z"/>
-        <path fill="#3a1a10" d="M498.0 238.0Q512.7 262.9 493.1 284.2Q502.4 311.5 478.8 328.3Q482.1 357.0 455.6 368.5Q452.9 397.3 424.5 403.0Q415.9 430.5 387.0 430.3Q372.8 455.4 344.6 449.1Q325.5 470.8 299.2 458.8Q276.0 476.0 252.8 458.8Q226.5 470.8 207.4 449.1Q179.2 455.4 165.0 430.3Q136.1 430.5 127.5 403.0Q99.1 397.3 96.4 368.5Q69.9 357.0 73.2 328.3Q49.6 311.5 58.9 284.2Q39.3 262.9 54.0 238.0Q39.3 213.1 58.9 191.8Q49.6 164.5 73.2 147.7Q69.9 119.0 96.4 107.5Q99.1 78.7 127.5 73.0Q136.1 45.5 165.0 45.7Q179.2 20.6 207.4 26.9Q226.5 5.2 252.8 17.2Q276.0 0.0 299.2 17.2Q325.5 5.2 344.6 26.9Q372.8 20.6 387.0 45.7Q415.9 45.5 424.5 73.0Q452.9 78.7 455.6 107.5Q482.1 119.0 478.8 147.7Q502.4 164.5 493.1 191.8Q512.7 213.1 498.0 238.0z" transform="translate(9 10)"/><path fill="#fff0d2" d="M498.0 238.0Q512.7 262.9 493.1 284.2Q502.4 311.5 478.8 328.3Q482.1 357.0 455.6 368.5Q452.9 397.3 424.5 403.0Q415.9 430.5 387.0 430.3Q372.8 455.4 344.6 449.1Q325.5 470.8 299.2 458.8Q276.0 476.0 252.8 458.8Q226.5 470.8 207.4 449.1Q179.2 455.4 165.0 430.3Q136.1 430.5 127.5 403.0Q99.1 397.3 96.4 368.5Q69.9 357.0 73.2 328.3Q49.6 311.5 58.9 284.2Q39.3 262.9 54.0 238.0Q39.3 213.1 58.9 191.8Q49.6 164.5 73.2 147.7Q69.9 119.0 96.4 107.5Q99.1 78.7 127.5 73.0Q136.1 45.5 165.0 45.7Q179.2 20.6 207.4 26.9Q226.5 5.2 252.8 17.2Q276.0 0.0 299.2 17.2Q325.5 5.2 344.6 26.9Q372.8 20.6 387.0 45.7Q415.9 45.5 424.5 73.0Q452.9 78.7 455.6 107.5Q482.1 119.0 478.8 147.7Q502.4 164.5 493.1 191.8Q512.7 213.1 498.0 238.0z"/>
-        <circle cx="276" cy="238" r="200" fill="#2c6b46"/><circle cx="276" cy="238" r="146" fill="#fff0d2"/><circle cx="276" cy="238" r="190" fill="none" stroke="#fff0d2" stroke-width="3"/>
-        <g text-anchor="middle"><path id="arc" d="M119 238a157 157 0 0 1 314 0" fill="none"/><path id="under" d="M92 238a184 184 0 0 0 368 0" fill="none"/>
-          <text font-size="37" fill="#fff0d2"><textPath href="#arc" startOffset="50%">COLD AS YOUR EX</textPath></text>
-          <text font-size="35" fill="#fff0d2"><textPath href="#under" startOffset="50%">NOW WITH ORANGE</textPath></text>
-          <text x="276" y="162" font-size="44" fill="#2c6b46" style="font-weight:600">Drink</text>
-          <g transform="translate(276 238) skewY(-9)" fill="#fff0d2" stroke="#3a1a10" stroke-width="9" stroke-linejoin="round" paint-order="stroke">
-            <text y="32" font-size="150" style="font-stretch:88%;font-variation-settings:'FLAR' 45,'WONK' 1" fill="#ef7d22" stroke="#3a1a10" data-deep="#3a1a10 11">Orange</text></g>
-          <text transform="translate(278 344) skewY(-9)" font-size="74" fill="#2c6b46" style="font-stretch:120%">SODA</text></g>
-        <g transform="translate(588 272) rotate(9)" stroke-linejoin="round"><path d="M-17-214H17V-168C17-128 54-104 54-52C54-20 42-6 42 24C42 54 54 66 54 104V166Q54 190 32 190H-32Q-54 190-54 166V104C-54 66-42 54-42 24C-42-6-54-20-54-52C-54-104-17-128-17-168z" fill="#fff0d2" stroke="#fff0d2" stroke-width="26"/><path d="M-17-214H17V-168C17-128 54-104 54-52C54-20 42-6 42 24C42 54 54 66 54 104V166Q54 190 32 190H-32Q-54 190-54 166V104C-54 66-42 54-42 24C-42-6-54-20-54-52C-54-104-17-128-17-168z" fill="#d95d14" stroke="#3a1a10" stroke-width="9"/>
-          <path d="M-13-210H13V-168Q13-152 20-138Q0-130-20-138Q-13-152-13-168z" fill="#fff0d2"/><path d="M-22-214h44v18h-44z" fill="#fff0d2" stroke="#3a1a10" stroke-width="8"/>
-          <path d="M-22 78V176M0 78V180M22 78V176" stroke="#3a1a10" stroke-width="5" stroke-linecap="round" opacity=".55"/><path d="M-38-54Q-38-82-26-104" stroke="#fff0d2" stroke-width="8" stroke-linecap="round" fill="none"/>
-          <circle cy="8" r="37" fill="#fff0d2" stroke="#3a1a10" stroke-width="7"/><text y="25" font-size="50" text-anchor="middle" fill="#3a1a10">!D</text></g>
-        <g fill="#fff0d2" stroke="#3a1a10" stroke-width="4"><circle cx="540" cy="64" r="8"/><circle cx="560" cy="38" r="5"/><circle cx="596" cy="30" r="9"/><circle cx="626" cy="54" r="6"/><circle cx="634" cy="22" r="4"/><circle cx="520" cy="36" r="4"/><circle cx="648" cy="84" r="8"/><circle cx="574" cy="14" r="4"/></g>
-        <g transform="translate(66 404) rotate(-10)"><circle r="52" fill="#3a1a10"/><circle r="45" fill="#f9b43a"/><text y="19" font-size="54" text-anchor="middle" fill="#3a1a10">5c</text><path d="M20-22L14 28" stroke="#3a1a10" stroke-width="6"/></g>
-      </svg>
-    </figure>
+    <figure class="piece label"><img src="soda.svg" width="680" height="480" alt="A worn orange and black soda sign: Drink Orange Soda, cold as your ex, 5 cents, now with orange, the pop for all purposes. Beside a bottle, a chart shows it flat, fizzy, fizzier and run."></figure>
   </div>
   <div class="use flip">
-    <figure class="piece" style="background:#1f6f78" role="img" aria-label="Block letters with a deep two-colour shadow: Simply hotsy totsy tonight!">
+    <figure class="piece" style="background:#f3b5a5" role="img" aria-label="Block letters with a deep two-colour shadow: Simply hotsy totsy everyday!">
       <svg viewBox="0 0 700 672"><g transform="translate(0 38) skewY(-8)" text-anchor="middle" font-size="205" style="font-stretch:75%">
-        <text x="300" y="112" font-size="70" fill="#fff0d2" style="font-weight:420;font-stretch:120%">Simply</text>
-        <path d="M96 536h110v88H96l30-44zM494 502h118l-30 44 30 44H494z" fill="#95291a"/><path d="M150 512h400v90H150z" fill="#d9472f"/>
-        <text x="338" y="312" fill="#fff0d2" data-deep="#f2b441 14, #d9472f 26, #154f56 36">HOTSY</text>
-        <text x="338" y="478" fill="#fff0d2" data-deep="#f2b441 14, #d9472f 26, #154f56 36">TOTSY</text>
-        <text x="350" y="585" font-size="78" fill="#fff0d2" style="font-stretch:110%">TONIGHT!</text></g>
-        <path fill="#f2b441" d="M80 76Q80 120 124 120Q80 120 80 164Q80 120 36 120Q80 120 80 76"/><path fill="#f2b441" d="M628 418Q628 470 680 470Q628 470 628 522Q628 470 576 470Q628 470 628 418"/><path fill="#fff0d2" d="M560 36Q560 62 586 62Q560 62 560 88Q560 62 534 62Q560 62 560 36"/><path fill="#fff0d2" d="M38 306Q38 330 62 330Q38 330 38 354Q38 330 14 330Q38 330 38 306"/><path fill="#fff0d2" d="M664 310Q664 330 684 330Q664 330 664 350Q664 330 644 330Q664 330 664 310"/>
+        <text x="300" y="112" font-size="70" fill="#fff5e0" style="font-weight:420;font-stretch:120%">Simply</text>
+        <path d="M96 536h110v88H96l30-44zM494 502h118l-30 44 30 44H494z" fill="#141b2e"/><path d="M150 512h400v90H150z" fill="#27324f"/>
+        <text x="338" y="312" fill="#fff5e0" data-deep="#d8452e 14, #27324f 26, #dc9685 36">HOTSY</text>
+        <text x="338" y="478" fill="#fff5e0" data-deep="#d8452e 14, #27324f 26, #dc9685 36">TOTSY</text>
+        <text x="350" y="585" font-size="78" fill="#fff5e0" style="font-stretch:102%">EVERYDAY!</text></g>
+        <path fill="#d8452e" d="M80 76Q80 120 124 120Q80 120 80 164Q80 120 36 120Q80 120 80 76"/><path fill="#d8452e" d="M628 418Q628 470 680 470Q628 470 628 522Q628 470 576 470Q628 470 628 418"/><path fill="#fff5e0" d="M560 36Q560 62 586 62Q560 62 560 88Q560 62 534 62Q560 62 560 36"/><path fill="#fff5e0" d="M38 306Q38 330 62 330Q38 330 38 354Q38 330 14 330Q38 330 38 306"/><path fill="#fff5e0" d="M664 310Q664 330 684 330Q664 330 664 350Q664 330 644 330Q664 330 664 310"/>
       </svg>
     </figure>
-    <figure class="piece squeeze" role="img" aria-label="A poster packed edge to edge: Tell your mother I said hello. She will know what it means.">
-      <svg viewBox="0 0 640 768"><g font-size="205">
-        <g style="font-stretch:63%"><text x="39" y="190">T</text><text x="96" y="190">E</text><text x="138" y="190">L</text><text x="179" y="190">L</text><text x="245" y="190">Y</text><text x="304" y="190">O</text><text x="457" y="190">U</text><text x="522" y="190">R</text></g>
-        <g style="font-stretch:82%"><text x="40" y="334">M</text><text x="157" y="334">O</text><text x="307" y="334">T</text><text x="377" y="334">H</text><text x="456" y="334">E</text><text x="507" y="334">R</text></g>
-        <g style="font-stretch:129%"><text x="40" y="478">I</text><text x="138" y="478">S</text><text x="289" y="478">A</text><text x="415" y="478">I</text><text x="458" y="478">D</text></g>
-        <g style="font-stretch:139%"><text x="40" y="622">H</text><text x="174" y="622">E</text><text x="262" y="622">L</text><text x="347" y="622">L</text><text x="431" y="622">O</text></g></g>
-        <text x="320" y="708" font-size="29" text-anchor="middle" style="font-weight:700">She will know what it means.</text>
-      </svg>
-    </figure>
+    <figure class="piece squeeze"><img src="mother.svg" width="640" height="860" loading="lazy" alt="Carved gold letters packed edge to edge: Tell your mother I said hello. She will know what it means."></figure>
     <figure class="piece banner" role="img" aria-label="Better 2 late than never, with a huge outlined 2 and a red dot that says late">
       <svg viewBox="0 0 1400 560"><text x="650" y="462" font-size="560" text-anchor="middle" fill="#f3ead6" stroke="#4c8068" stroke-width="44" stroke-linejoin="round" paint-order="stroke" data-deep="#20352c 50">2</text>
         <circle cx="850" cy="300" r="122" fill="#c04a2f"/><text transform="translate(850 333) skewY(-8)" font-size="98" text-anchor="middle" fill="#f3ead6" style="font-stretch:75%">late</text>

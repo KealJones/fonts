@@ -1,9 +1,10 @@
-"""Draws the "Tonight only" poster on the specimen page: python3 poster.py -> poster.svg
+"""Draws the three posters on the specimen page: python3 poster.py -> poster.svg, soda.svg and mother.svg
 
-The lettering is Spiffy, set and then bent between two curves (bend), so it is outlines, not live text.
+The lettering is Spiffy turned into shapes, so it can be bent, chipped and carved. It isn't live text.
 Mackie comes from mackie.svg; his logo ball is cut off his finger to make room for the ham.
+The wear on the soda sign is all plain shapes in named groups, so it opens properly in Illustrator.
 """
-import math, re
+import math, random, re
 from pathlib import Path
 
 import uharfbuzz as hb
@@ -52,7 +53,18 @@ def shape(loops):
     out = Polygon()
     for l in loops:
         out = out.symmetric_difference(Polygon(l).buffer(0))
-    return out
+    return out.buffer(0)
+
+
+def solid(loops):
+    """Letters are drawn as overlapping strokes, so join those and only cut out the real holes."""
+    area = lambda l: sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(l, l[1:] + l[:1]))
+    out, first = Polygon(), None
+    for l in sorted(loops, key=lambda l: -abs(area(l))):  # biggest first, so a face can sit inside a ring
+        first = first or area(l)
+        piece = Polygon(l).buffer(0)
+        out = out.union(piece) if area(l) * first > 0 else out.difference(piece)
+    return out.buffer(0)
 
 
 def loops(geom):
@@ -240,7 +252,215 @@ def poster():
     return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}">{grain}{"".join(o)}<rect width="{W}" height="{H}" filter="url(#g)"/></svg>\n'
 
 
+def word(text, x, y, cap, anchor='middle', skew=0, **axes):
+    """Text as one shapely shape."""
+    ls, w = letters(text, **axes)
+    dx = {'start': 0, 'middle': -w / 2, 'end': -w}[anchor]
+    slope = math.tan(math.radians(skew))
+    return solid([[(x + cap * (px + dx), y + cap * (py + (px + dx) * slope)) for px, py in l] for l in ls])
+
+
+def arch(text, cx, cy, radius, cap, **axes):
+    """Text around a circle: over the top, or along the bottom if the radius is negative."""
+    ls, w = letters(text, **axes)
+    out = []
+    for l in ls:
+        row = []
+        for x, y in l:
+            a = (x - w / 2) * cap / abs(radius)
+            r_ = radius - y * cap  # y is up when negative, so letters stand up either way
+            row.append((cx + abs(r_) * math.sin(a), cy - r_ * math.cos(a)))
+        out.append(row)
+    return solid(out)
+
+
+def deep(geom, n):
+    return unary_union([affinity.translate(geom, k, k) for k in range(n + 1)])
+
+
+def rough(geom, amp=.7, step=3):
+    """Edges the way cheap ink leaves them."""
+    def ring(r):
+        out = []
+        for x, y in r.segmentize(step).coords[:-1]:
+            a = math.sin(x * 1.9 + 2 * math.sin(y * .7)) + math.sin(y * 2.3 + 2 * math.sin(x * .5))
+            b = math.sin(x * .33 + y * .21) + math.sin(y * 1.3 - x * .8)
+            out.append((x + amp * .5 * a, y + amp * .5 * b))
+        return out
+    polys = getattr(geom, 'geoms', [geom])
+    return unary_union([Polygon(ring(p.exterior), [ring(h) for h in p.interiors]).buffer(0) for p in polys])
+
+
+def halftone(geom, size, gap=5.2):
+    """Dots on a tilted grid, inside a shape. size(x, y) is 0 to 1."""
+    x0, y0, x1, y1 = geom.bounds
+    dots, k = [], math.sqrt(.5)
+    n = int(max(x1 - x0, y1 - y0) / gap) + 2
+    for i in range(-n, n):
+        for j in range(-n, n):
+            x, y = (x0 + x1) / 2 + (i - j) * gap * k, (y0 + y1) / 2 + (i + j) * gap * k
+            r_ = gap * .66 * max(0, min(1, size(x, y)))
+            if r_ > .5 and geom.contains(Point(x, y)):
+                dots.append(Point(x, y).buffer(r_, 3))
+    return unary_union(dots).intersection(geom)
+
+
+def specks(rng, n, low, high, at):
+    out = []
+    for _ in range(n):
+        x, y = at()
+        r_ = low + (high - low) * rng.random() ** 5
+        turn, squash = rng.random() * 3, .4 + .6 * rng.random()
+        out.append([(x + r_ * (.6 + .4 * rng.random()) * math.cos(a + turn), y + r_ * squash * math.sin(a + turn)) for a in (0, 1.1, 2.3, 3.4, 4.5, 5.5)])
+    return out
+
+
+def soda():
+    ORANGE, LIGHT, BLACK, PAPER = '#ee6a26', '#f58438', '#26201d', '#f1e0bd'
+    w, h = 680, 480
+    rng = random.Random(5)
+    ink = lambda g, fill, amp=.7: path(loops(rough(g, amp)), fill, 'fill-rule="evenodd"')
+    group = lambda name, *parts: f'<g id="{name}">{"".join(parts)}</g>'
+    sheet = box(9, 9, w - 9, h - 9)
+    cx, cy = 226, 206
+
+    rays = unary_union([Polygon([(cx, cy), *[(cx + 800 * math.cos(a), cy + 800 * math.sin(a)) for a in (math.pi * k / 11, math.pi * (k + .5) / 11)]]) for k in range(22)]).intersection(sheet)
+    out = [group('Paper', f'<rect width="{w}" height="{h}" fill="{PAPER}"/>'),
+           group('Orange_ink', ink(sheet, ORANGE, 2.2), ink(rays.intersection(sheet.buffer(-3)), LIGHT))]
+
+    # the cap
+    teeth = Polygon([(cx + rr * math.cos(a), cy + rr * math.sin(a)) for k in range(26 * 12) for a in [2 * math.pi * k / (26 * 12)] for rr in [184 + 9 * abs(math.sin(a * 13))]])
+    face = Point(cx, cy).buffer(168, 64)
+    shine = halftone(face, lambda x, y: .85 - math.hypot(x - cx + 70, y - cy + 80) / 190, 6)
+    out.append(group('Cap', ink(affinity.translate(teeth, 8, 9), BLACK), ink(teeth, PAPER), ink(face, BLACK), path(loops(shine), '#5a4a40'),
+                     ink(Point(cx, cy).buffer(158, 64).difference(Point(cx, cy).buffer(155, 64)), PAPER, .5)))
+    out.append(group('Cap_words', ink(arch('COLD AS YOUR EX', cx, cy, 124, 25), PAPER, .5), ink(word('Drink', cx - 6, 143, 25, skew=-9, wght=620, wdth=110), PAPER, .4),
+                     ink(word('SODA', cx + 14, 326, 52, skew=-9, wdth=118), PAPER)))
+
+    # the name: outline and shadow in black, orange printed a hair off
+    name = word('Orange', cx + 8, 246, 102, skew=-9, wdth=86, FLAR=45, WONK=1)
+    edge = name.buffer(5.5)
+    out.append(group('Orange_lettering', ink(deep(edge, 10).buffer(6), PAPER), ink(deep(edge, 10), BLACK), ink(affinity.translate(name, -1.6, 1.4), ORANGE),
+                     path(loops(halftone(affinity.translate(name, -1.6, 1.4), lambda x, y: (y - 180 + (x - cx) * .158) / 95, 4.6)), '#c94a14')))
+
+    # the bottle
+    pen_ = RecordingPen()
+    parse_path('M-17-214H17V-168C17-128 54-104 54-52C54-20 42-6 42 24C42 54 54 66 54 104V166Q54 190 32 190H-32Q-54 190-54 166V104C-54 66-42 54-42 24C-42-6-54-20-54-52C-54-104-17-128-17-168z', pen_)
+    put = lambda g: affinity.translate(affinity.rotate(affinity.scale(g, .9, .9, origin=(0, 0)), 8, origin=(0, 0)), 592, 220)
+    glass = shape(flat(pen_.value))
+    pop = glass.buffer(-5).intersection(box(-60, -140, 60, 200))
+    shade = halftone(put(pop), lambda x, y: (x - 592 + (y - 220) * .14) / 62, 4.6)
+    ribs = unary_union([LineString([(x, 82), (x, 176)]).buffer(2.4) for x in (-22, 0, 22)])
+    glint = LineString([(-37, -52), (-35, -76), (-24, -102)]).buffer(4)
+    out.append(group('Bottle', ink(put(glass.buffer(14)), PAPER), ink(put(glass.buffer(4)), BLACK), ink(put(glass.buffer(-4)), PAPER), ink(put(affinity.translate(pop, -1.5, 1)), ORANGE),
+                     path(loops(shade), BLACK), ink(put(unary_union([ribs, box(-24, -218, 24, -196)])), BLACK, .4), ink(put(unary_union([glint, box(-18, -213, 18, -201)])), PAPER, .4),
+                     ink(put(Point(0, 6).buffer(40)), BLACK), ink(put(Point(0, 6).buffer(33)), PAPER), ink(put(word('!D', 0, 23, 34)), BLACK, .3)))
+
+    # how fizzy
+    cups = []
+    for k, (label, n) in enumerate((('flat', 0), ('fizzy', 5), ('fizzier', 14), ('run', 40))):
+        x, y = 474, 52 + 74 * k + (14 if k > 1 else 0)
+        disc = Point(x, y).buffer(23)
+        fizz = unary_union([Point(x + rr * math.cos(a), y + rr * math.sin(a)).buffer(rng.uniform(1.6, 4.6)) for _ in range(n) for a in [rng.random() * 6.28] for rr in [(24 if k == 3 else 17) * rng.random() ** .5]])
+        level = disc.buffer(-2).intersection(box(x - 30, y + 3, x + 30, y + 30)) if k == 0 else fizz
+        cups.append(ink(disc, PAPER) + ink(level, BLACK, .4) + ink(word(label, x, y + 38, 10.5, wght=800), BLACK, .15))
+    out.append(group('Fizz_chart', *cups))
+    spray = unary_union([Point(x, y).buffer(r_) for x, y, r_ in ((602, 28, 5), (570, 30, 7), (586, 20, 4), (640, 34, 8), (656, 60, 5), (548, 52, 4), (664, 28, 3.5), (556, 22, 3))])
+    out.append(group('Bubbles', ink(spray.buffer(3), BLACK, .4), ink(spray, PAPER, .3)))
+
+    # the band along the bottom
+    band = box(9, 412, w - 9, 456)
+    coin = Point(62, 416).buffer(45)
+    cent = unary_union([word('5c', 60, 434, 40), LineString([(80, 386), (74, 442)]).buffer(2.8)])
+    out.append(group('Band', ink(band, BLACK, 1.2), ink(word('NOW WITH ORANGE', 124, 445, 23, 'start', wdth=92), PAPER, .5), ink(word('The pop for all purposes', w - 26, 443, 17.5, 'end', wght=560, wdth=104), PAPER, .3)))
+    out.append(group('Price', ink(coin.buffer(7), PAPER), ink(coin, BLACK), ink(coin.buffer(-5), ORANGE), ink(cent, PAPER, .5)))
+
+    # wear, on top of everything: hide or delete this group for the clean version
+    spots = [(rng.uniform(0, w), rng.choice((rng.uniform(0, 60), rng.uniform(420, h), rng.uniform(0, h)))) for _ in range(16)]
+    near = lambda: (lambda q: (rng.gauss(q[0], 26), rng.gauss(q[1], 18)))(rng.choice(spots))
+    rub = lambda: (rng.uniform(0, w), rng.choice((rng.gauss(10, 5), rng.gauss(h - 10, 5))))
+    side = lambda: (rng.choice((rng.gauss(10, 5), rng.gauss(w - 10, 5))), rng.uniform(0, h))
+    anywhere = lambda: (rng.uniform(0, w), rng.uniform(0, h))
+    scratches = [LineString([(x, y), (x + rng.uniform(-9, 9), y + rng.uniform(8, 26)), (x + rng.uniform(-16, 16), y + rng.uniform(26, 60))]).buffer(rng.uniform(.25, .7), 1) for x, y in (near() for _ in range(22))]
+    chips = specks(rng, 1100, .5, 3.4, near) + specks(rng, 700, .4, 2.2, anywhere) + specks(rng, 260, .8, 6, rub) + specks(rng, 200, .8, 6, side)
+    out.append(group('Texture', group('Missing_ink', path(chips, PAPER), path(loops(unary_union(scratches)), PAPER)), group('Ink_specks', path(specks(rng, 260, .4, 2, anywhere), BLACK))))
+    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}">{"".join(out)}</svg>\n'
+
+
+def carve(geom, depth, tones):
+    """Cut a shape into the sloping sides of raised letters. Returns {tone: shape} and what's left on top."""
+    light = (-.55, -.835)
+    slopes = {}
+    for p in getattr(geom, 'geoms', [geom]):
+        for hole, r_ in enumerate((p.exterior, *p.interiors)):
+            pts = list(r_.coords)[:-1]
+            if r_.is_ccw != (hole == 0):  # walk with the inside always on the same hand
+                pts.reverse()
+            n = len(pts)
+            normal = []
+            for (ax, ay), (bx, by) in zip(pts, pts[1:] + pts[:1]):
+                size = math.hypot(bx - ax, by - ay) or 1
+                normal.append((-(by - ay) / size, (bx - ax) / size))  # points inward
+            corner = []
+            for k in range(n):
+                (ax, ay), (bx, by) = normal[k - 1], normal[k]
+                scale = depth / max(.05, 1 + ax * bx + ay * by)
+                corner.append((pts[k][0] + (ax + bx) * scale, pts[k][1] + (ay + by) * scale))
+            for k in range(n):
+                m = (k + 1) % n
+                glow = -(normal[k][0] * light[0] + normal[k][1] * light[1])
+                tone = min(tones - 1, int((glow + 1) / 2 * tones))
+                slopes.setdefault(tone, []).append(Polygon([pts[k], pts[m], corner[m], corner[k]]).buffer(.06))
+    top = geom.buffer(-depth, join_style='mitre')
+    return {t: unary_union(q).intersection(geom).difference(top) for t, q in slopes.items()}, top
+
+
+def mother():
+    """Every line is stretched to the same width, each letter bites the one before it, then it's all carved."""
+    w, h, size, gap, tight = 640, 860, 146, 6, .035
+    wine = '#6a251f'
+    done = []
+    for row, text in enumerate(('TELL YOUR', 'MOTHER', 'I SAID', 'HELLO')):
+        def cells(wdth):
+            out, x = [], 0
+            for ch in text:
+                if ch == ' ':
+                    x += .13 if len(text) > 8 else .3  # the long line only just fits
+                    continue
+                ls, cw = letters(ch, wdth=wdth)
+                out.append((x, ls)); x += cw + tight 
+            return out, x - tight
+        lo, hi = 50, 150
+        for _ in range(20):
+            mid = (lo + hi) / 2
+            lo, hi = (mid, hi) if cells(mid)[1] * size < 560 else (lo, mid)
+        assert abs(cells(lo)[1] * size - 560) < 3, text
+        for x, ls in cells(lo)[0]:
+            done.append(solid([[(40 + (px + x) * size, 218 + row * 148 + py * size) for px, py in l] for l in ls]).simplify(.12))
+    shown = [g.difference(unary_union(done[k + 1:]).buffer(gap)).buffer(-.6).buffer(.6) if k + 1 < len(done) else g for k, g in enumerate(done)]
+    shown = [unary_union([q for q in getattr(g, 'geoms', [g]) if q.area > 60]) for g in shown]
+
+    ramp = ['#7a4a17', '#8f5a1e', '#a56c27', '#ba8034', '#cd9643', '#dcae58', '#e9c574', '#f4da97', '#fceec2']
+    blend = lambda a, b, t: '#' + ''.join(f'{round(int(a[k:k+2], 16) * (1 - t) + int(b[k:k+2], 16) * t):02x}' for k in (1, 3, 5))
+    ramp = [blend(a, b, t / 3) for a, b in zip(ramp, ramp[1:]) for t in range(3)] + ramp[-1:]
+    sides, tops = {}, []
+    for g in shown:
+        cut, top = carve(g.buffer(-5, join_style='mitre').buffer(5, join_style='mitre').simplify(.15).intersection(g.buffer(2.5)), 9, len(ramp))
+        tops.append(top)
+        for t, q in cut.items():
+            sides.setdefault(t, []).append(q)
+    every = unary_union(shown)
+    o = [f'<rect width="{w}" height="{h}" fill="{wine}"/>',
+         path(loops(every.buffer(3.5)), '#8d3a30', 'transform="translate(-2 -2.5)"'), path(loops(deep(every.buffer(2.5), 8)), '#3d110d'),
+         path(loops(every.buffer(1.2)), '#4a260b')]
+    o += [path(loops(unary_union(q)), ramp[t], f'stroke="{ramp[t]}" stroke-width=".5" fill-rule="evenodd"') for t, q in sorted(sides.items())]
+    o.append(path(loops(unary_union(tops)), '#d9a94e', 'fill-rule="evenodd"'))
+    o.append(line('She will know what it means.', w / 2, 768, 21, fill='#e3b863', wght=700))
+    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}">{"".join(o)}</svg>\n'
+
+
 if __name__ == '__main__':
     body, _ = mackie()
     assert body.contains(Point(735, 230)) and not body.contains(Point(749, 60)), 'finger kept, ball gone'
-    (HERE / 'poster.svg').write_text(poster())
+    for draw in (poster, soda, mother):
+        (HERE / f'{draw.__name__}.svg').write_text(draw())
