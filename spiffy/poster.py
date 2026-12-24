@@ -151,10 +151,35 @@ def ham(x, y, turn, scale):
 
 
 def hat(x, y, turn, scale):
-    crown = 'M-74-8L-88-150Q0-176 88-150L74-8Q0 14-74-8z'
-    brim = 'M-140-22Q-150-2-128 8Q0 48 128 8Q150-2 140-22Q120-10 74-6Q0 12-74-6Q-120-10-140-22z'
-    return f'''<g transform="translate({x} {y}) rotate({turn}) scale({scale})" stroke-linejoin="round"><path d="{crown}{brim}" fill="{CREAM}" stroke="{CREAM}" stroke-width="18"/>
-<path d="{crown}{brim}" fill="{INK}" stroke="{INK}" stroke-width="6"/><path d="M-78-50Q0-28 78-50L75-18Q0 6-75-18z" fill="{RED}"/><path d="M-66-138L-58-66" stroke="{CREAM}" stroke-width="7" stroke-linecap="round"/></g>'''
+    """A tall one with a lean to it, an ace in the band."""
+    crown = 'M-70-6C-66-52-92-84-84-128C-78-164-58-188-58-196C-62-226-10-246 34-242C78-240 118-222 108-196C96-172 84-160 82-126C80-88 66-56 72-6Q0 18-70-6z'
+    brim = 'M-150-30C-170-8-138 14-104 20Q0 40 104 20C140 14 172-10 148-34C132-18 104-8 72-6Q0 12-70-6C-104-8-134-16-150-30z'
+    band = [(-73, -26, -84, -80), (74, -26, 75, -80)]
+    cell = []
+    for row in (0, 1):
+        for c in range(row, 8, 2):  # checks that follow the band round the front of the hat
+            def at(u, v):
+                (ax, ay, bx, by), (cx, cy, ex, ey) = band
+                return (ax + (bx - ax) * v) * (1 - u) + (cx + (ex - cx) * v) * u, (ay + (by - ay) * v) + 60 * u * (1 - u)
+            cell.append([at((c + a) / 8, (row + b) / 2) for a, b in ((0, 0), (.5, 0), (1, 0), (1, 1), (.5, 1), (0, 1))])
+    strip = [at(k / 12, 0) for k in range(13)] + [at(k / 12, 1) for k in range(12, -1, -1)]
+    return f'''<g transform="translate({x} {y}) rotate({turn}) scale({scale})" stroke-linejoin="round" stroke-linecap="round"><path d="{crown}{brim}" fill="{CREAM}" stroke="{CREAM}" stroke-width="26"/>
+{card(118, -92, 24, 'A', INK, .95)}<path d="{crown}{brim}" fill="{INK}" stroke="{INK}" stroke-width="8"/>{path([strip], CREAM)}{path(cell, RED)}
+<path d="M-60-150C-58-172-44-188-36-202M-63-126v4" stroke="{CREAM}" stroke-width="8" fill="none"/></g>'''
+
+
+def card(x, y, turn, letter, ink, scale=1):
+    pip = {'A': 'M0-14C14 0 18 4 16 11C14 17 6 17 2 12L6 21H-6L-2 12C-6 17-14 17-16 11C-18 4-14 0 0-14z',
+           'K': 'M0 18C-18 2-20-4-17-11C-13-18-4-17 0-8C4-17 13-18 17-11C20-4 18 2 0 18z',
+           '7': 'M0-19L14 0L0 19L-14 0z'}[letter]
+    return f'''<g transform="translate({x} {y}) rotate({turn}) scale({scale})"><rect x="-32" y="-45" width="64" height="90" rx="9" fill="{CREAM}" stroke="{INK}" stroke-width="7"/>
+{path(pip, ink, 'transform="translate(3 9)"')}{line(letter, -17, -17, 17, fill=ink)}</g>'''
+
+
+def rabbit(x, y, scale):
+    ears = 'M-14-26C-34-60-36-92-22-94C-8-94-4-58-4-30M6-30C8-60 18-92 32-88C44-82 34-50 18-24'
+    return f'''<g transform="translate({x} {y}) scale({scale})">{pen(ears + "M-4-30Q2-31 6-30M-14-26C-34-14-34 18-10 26C6 32 28 28 32 8C34-8 28-20 18-24M-6 12l5 5l6-5M-1 17v5M-24 10l-20-4M-24 16l-19 5M26 10l20-5M26 16l19 4", 5)}
+<circle cx="-11" cy="-3" r="4" fill="{CREAM}"/><circle cx="15" cy="-4" r="4" fill="{CREAM}"/></g>'''
 
 
 def poster():
@@ -164,34 +189,50 @@ def poster():
     o += [checks(28, 30, 2, 22), checks(W - 46, 30, 2, 22)]
 
     # Headline: the bottom of one word is the top of the next
-    wave = lambda t: 196 + 44 * math.sin(math.pi * t) - 26 * t
-    o.append(path(bend('TONIGHT', 62, 538, lambda t: 72 + 34 * math.sin(math.pi * t) - 18 * t, wave, slant=26, wdth=62), CREAM))
+    wave = lambda t: 196 + 48 * math.sin(math.pi * t) - 34 * t
+    o.append(path(bend('TONIGHT', 62, 538, lambda t: 78 + 40 * math.sin(math.pi * t) - 26 * t, wave, slant=32, wdth=62), CREAM))
     o.append(path(bend('ONLY', 62, 538, lambda t: wave(t) + 13, lambda t: 430 - 44 * math.sin(math.pi * t) - 66 * t, slant=20, wdth=72), CREAM))
-    o.append(line('The one, the amazing Mackie', 300, 58, 17, wght=640))
+    o.append(line('The one, the amazing Mackie', 288, 54, 16, wght=640))
 
     # Mackie, with a cream edge like a cut-out photo
     body, art = mackie()
-    s, mx, my = .495, 82, 411
+    s, mx, my = .5, 78, 418
     edge = affinity.affine_transform(body.buffer(13).simplify(.4), [s, 0, 0, s, mx, my])
     o.append(path(loops(edge), CREAM, 'fill-rule="evenodd"'))
     o.append(f'<g transform="translate({mx} {my}) scale({s})">{art}</g>')
-    o.append(hat(mx + 330 * s, my + 74 * s, -9, .62))
-    o.append(ham(474, 440, -16, .56))
+    o.append(hat(mx + 318 * s, my + 38 * s, -13, .56))
+    o.append(ham(478, 436, -20, .62))
 
-    o += [pen(p) for p in ('M420 494q-7 11 0 22M404 500q-5 8 0 15M486 502q7 11 0 22M502 498q5 8 0 15',  # lift
-                           'M30 520q-8 60 14 96M44 616l-15-8M44 616l3-17',                 # arrow
-                           'M540 604q14 22 0 44t0 44', 'M548 352l14-16M560 372l18-6')]
-    o += [sparkle(50, 470, 20, line=True), sparkle(556, 560, 22), sparkle(414, 392, 15, GOLD), sparkle(528, 770, 17, line=True), sparkle(46, 690, 14, GOLD)]
+    o += [pen(p, w) for p, w in (
+        ('M74 58l-8-28l17 13l10-22l12 19l18-12l-4 28zM76 66l44-8', 3.5),                             # crown
+        ('M426 42q44 0 84-14M436 52q34-1 60-9M462 60q12-1 20-3', 5),                                  # brush
+        ('M422 508q-9 11 0 24M405 512q-7 9 0 17M488 512q9 11 0 24M505 514q7 9 0 17', 4),             # lift
+        ('M34 500c-10 34 26 40 22 16c-4-20-30 4-16 40c6 16 16 26 24 32M64 588l-18 0M64 588l-2-18', 4),  # loopy arrow
+        ('M552 342l14-16M566 362l18-6', 4),
+        ('M534 566l24 4l-22 14l26 4l-24 14l26 5l-20 12', 4),                                         # zigzag
+        ('M41 402a5 5 0 0 1 8 6a11 11 0 0 1-18-6a17 17 0 0 1 30-6a22 22 0 0 1-8 28', 3.5))]          # spiral
+    o.append(path('M36 638l20-28l-3 20l14-2l-22 32l4-22z', GOLD))                                    # bolt
+    o.append(rabbit(60, 836, .52))
+    o += [card(452, 748, -24, 'K', RED, .72), card(500, 790, 14, '7', RED, .72), card(440, 826, -8, 'A', INK, .72)]
+    o += [pen('M532 748q8 8 8 20M400 800q-8 8-7 18', 3.5)]
+    o += [line('ta-da!', 508, 706, 27, turn=-12, fill=GOLD, wdth=80)]
+    o += [sparkle(44, 452, 17, line=True), sparkle(552, 530, 20), sparkle(404, 398, 15, GOLD), sparkle(556, 650, 12, GOLD)]
 
     # What he does about it
     top = lambda t: 896 - 26 * math.cos(math.pi * 2 * t) - 8 * t
     mid = lambda t: 976 - 14 * math.cos(math.pi * 2 * t) - 8 * t
     o.append(path(bend('LEVITATES', 40, 560, top, mid, slant=10, wdth=80), CREAM))
-    o.append(path(bend('A HAM', 40, 392, lambda t: mid(t * .68) + 11, lambda t: 1066, wdth=88), GOLD))
+    o.append(path(bend('A HAM', 40, 392, lambda t: mid(t * .68) + 11, lambda t: 1050 - 16 * t * t, wdth=88), GOLD))
+    ls, w = letters('_' * 14)
+    lo, hi = min(y for l in ls for _, y in l), max(y for l in ls for _, y in l)
+    def swoosh(x, y):
+        t = x / w
+        return 34 + 376 * t, 1066 - 22 * t * t + ((y - lo) / (hi - lo) - .5) * (17 - 12 * t)
+    o.append(path([[swoosh(x, y) for x, y in l] for l in ls], CREAM))
     o.append(burst(480, 1018, 54, 18, CREAM))
     o += [line(t, 480, y, c, turn=-8, fill=DEEP, **ax) for t, y, c, ax in (('NO WIRES', 1003, 13, dict(wdth=80)), ('NO MIRRORS', 1023, 13, dict(wdth=70)), ('no refunds', 1042, 11, dict(wght=700)))]
-    o += [line('Doors at 8. Bring your own ham.', 40, 1093, 13, 'start', wght=640), checks(W - 40 - 9 * 27 + 0, 1078, 27, 2)]
-    o += [line('!D  Kealin!t presents', 36, 850, 13, 'start', turn=-90, wght=640), line('Ham may be startled', 572, 850, 13, 'start', turn=-90, wght=640)]
+    o += [line('Doors at 8. Bring your own ham.', 40, 1096, 12, 'start', wght=640), checks(W - 40 - 9 * 27, 1080, 27, 2)]
+    o += [line('!D  Kealin!t presents', 36, 800, 13, 'start', turn=-90, wght=640), line('Ham may be startled', 572, 850, 13, 'start', turn=-90, wght=640)]
 
     grain = '<filter id="g" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4"/><feColorMatrix values="0 0 0 0 .1  0 0 0 0 .05  0 0 0 0 0  .9 0 0 0 -.42"/></filter>'
     return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}">{grain}{"".join(o)}<rect width="{W}" height="{H}" filter="url(#g)"/></svg>\n'
