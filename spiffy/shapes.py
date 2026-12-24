@@ -453,6 +453,12 @@ def _(p):
 
 @letter('S', tilt=-1.5, side='rr')
 def _(p):
+    """Wide enough to sit next to the circles. The narrow one goes with the narrow O."""
+    return ess(p, p.x(560), p.x(560), -10, 760, WAIST + 35, p.w, p.h)
+
+
+@letter('S.alt', tilt=-1.5, side='rr')
+def _(p):
     return ess(p, p.x(BIG + 10), p.x(SMALL + 45), -10, 760, WAIST + 30, p.w, p.h)  # nudged up and out, or it slides off to the right
 
 

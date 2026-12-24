@@ -29,7 +29,7 @@ Extras:
 
 - `!D` types the winking face from the logo
 - 3 to 14 underscores after a word draw a stroke back under it
-- `ss01` pointy A, `ss02` narrow O C G Q @ (they are perfect circles otherwise), `salt` both
+- `ss01` pointy A, `ss02` narrow O C G Q S @ (they are perfect circles otherwise), `salt` both
 
 ## On a web page
 
@@ -47,12 +47,11 @@ h2 { font-family: Spiffy; font-weight: 800; font-stretch: 75%; font-variation-se
 pip install -r requirements.txt
 
 cd skate
-python3 build.py                          # Skate.ttf and index.html, the try-it page
+python3 build.py                          # Skate.ttf
 
 cd ../spiffy
 python3 build.py .                        # Spiffy.ttf, about 20 seconds
 python3 check.py Spiffy.ttf               # stray holes, touching letters and kinks, about a minute and a half
-python3 page.py Spiffy.ttf index.html     # the try-it page
 python3 parts.py .                        # Letter-parts.html, what the parts of letters are called
 
 cd ..
@@ -60,7 +59,7 @@ python3 icons.py                          # the favicons
 npm i playwright && node preview.cjs      # the pictures in this README, and the phone icons
 ```
 
-Skate's letters are in `G` in `skate/build.py`, with the rules they follow at the top of the file. Spiffy's are functions in `spiffy/shapes.py`, one per letter.
+Skate's letters are in `G` in `skate/build.py`, with the rules they follow at the top of the file. Spiffy's are functions in `spiffy/shapes.py`, one per letter. The specimen pages are plain HTML that load the font, with what they share in `specimen.css` and `specimen.js`.
 
 ## License
 

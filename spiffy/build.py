@@ -106,7 +106,7 @@ def edges(rings, wide):
 
 def kerning(shapes, p):
     """For every pair of letters, evens out the white between them. Compares the average gap with the one in HH."""
-    names = [n for n in LETTERS if len(n) == 1] + ['A.alt', 'O.alt', 'C.alt', 'G.alt', 'Q.alt', 'period', 'comma', 'exclam', 'question', 'hyphen', 'quoteright', 'quotesingle']
+    names = [n for n in LETTERS if len(n) == 1] + ['A.alt', 'O.alt', 'C.alt', 'G.alt', 'Q.alt', 'S.alt', 'period', 'comma', 'exclam', 'question', 'hyphen', 'quoteright', 'quotesingle']
     sides = {n: edges(*shapes[n]) for n in names}
     # For how close two letters get, count ink a little above and below too.
     reach = 8
@@ -184,7 +184,7 @@ def master(p, pairs):
     swooshes = ' '.join(f"sub {'underscore ' * n} by swoosh{n};" for n in SWOOSH)
     addOpenTypeFeaturesFromString(fb.font, f'languagesystem DFLT dflt; languagesystem latn dflt; feature kern {{\n{lines}\n}} kern;'
         f' feature liga {{ sub exclam D by wink; {swooshes} }} liga;'
-        ' feature ss01 { sub A by A.alt; } ss01; feature ss02 { sub [O C G Q at] by [O.alt C.alt G.alt Q.alt at.alt]; } ss02; feature salt { sub [A O C G Q at] by [A.alt O.alt C.alt G.alt Q.alt at.alt]; } salt;')
+        ' feature ss01 { sub A by A.alt; } ss01; feature ss02 { sub [O C G Q S at] by [O.alt C.alt G.alt Q.alt S.alt at.alt]; } ss02; feature salt { sub [A O C G Q S at] by [A.alt O.alt C.alt G.alt Q.alt S.alt at.alt]; } salt;')
     return fb.font
 
 

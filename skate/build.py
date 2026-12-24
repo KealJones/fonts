@@ -1,6 +1,6 @@
 """Skate, an all-caps alphabet built like a skate park, as a variable font.
 EDGE 0 = quarter pipes (curves), EDGE 100 = launch ramps (straight cuts).
-Run it in this folder: python3 build.py  ->  Skate.ttf and index.html (the try-it page).
+Run it in this folder: python3 build.py  ->  Skate.ttf
 
 Units: 162 to the height of a capital, y up, baseline 0. In G, a letter is its width and its outlines. A point is (x, y), and C() is a
 curve together with the straight cut that replaces it.
@@ -12,7 +12,6 @@ The rules:
 - O and Q have no slab, or they read as D. The Q's tail is the slab, mirrored.
 - Spacing goes by the stems, not by the bars.
 """
-import base64
 from fontTools.cu2qu import curves_to_quadratic
 from fontTools.fontBuilder import FontBuilder
 from fontTools.pens.ttGlyphPen import TTGlyphPen
@@ -158,17 +157,5 @@ def build(out='Skate.ttf'):
     fb.setupNameTable({'familyName':'Skate','styleName':'Regular','uniqueFontIdentifier':'Skate-1','fullName':'Skate','psName':'Skate-Regular','version':'Version 0.100','copyright':'Copyright 2026 Keal Jones (https://github.com/KealJones/fonts)','licenseDescription':'This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: https://openfontlicense.org','licenseInfoURL':'https://openfontlicense.org'})
     fb.setupFvar([('EDGE',0,0,100,'Edge')],[{'location':{'EDGE':v},'stylename':n} for v,n in ((0,'Smooth'),(100,'Sharp'))])
     fb.setupGvar(var); fb.setupOS2(sTypoAscender=800,sTypoDescender=-200,usWinAscent=800,usWinDescent=200,sCapHeight=700,fsSelection=0x40); fb.setupPost(); fb.addOpenTypeFeatures('feature kern {\n'+''.join(f'pos {a} {b} {round(k*K)};\n' for (a,b),k in kerning().items())+'} kern;'); fb.save(out)
-PAGE='''<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Skate</title>
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon.png">
-<style>@font-face{font-family:S;src:url(data:font/ttf;base64,%s)}
-*{box-sizing:border-box}body{margin:0;background:#fff;color:#111;font:17px/1.4 Helvetica,Arial,sans-serif;padding:20px}
-.f{font-family:S;font-variation-settings:"EDGE" var(--e,0);overflow-wrap:anywhere}
-#bar{position:sticky;top:0;background:#fff;padding:12px 0;display:grid;grid-template-columns:auto 1fr auto auto;gap:6px 14px;align-items:center}input{min-width:0;width:100%%;height:32px;accent-color:#d9482b}
-#t{font-size:clamp(54px,13vw,170px);line-height:1.08;outline-offset:8px;margin:10px 0 40px}#a{font-size:clamp(40px,8vw,110px);line-height:1.15}</style>
-<div id="bar"><label for="e">Smooth</label><input id="e" type="range" min="0" max="100" value="0" aria-label="Edge, from smooth to sharp"><span>Sharp</span><button id="p">Play</button></div>
-<div id="t" class="f" contenteditable spellcheck="false" role="textbox" aria-label="Type here">STONER SKATE PARK</div><div id="a" class="f">ABCDEFGHIJKLM NOPQRSTUVWXYZ</div>
-<script>const e=document.getElementById('e'),p=document.getElementById('p'),set=v=>{e.value=v;document.body.style.setProperty('--e',v)};let on=0
-e.oninput=()=>{on=0;p.textContent='Play';set(e.value)};p.onclick=()=>{on=!on;p.textContent=on?'Stop':'Play';const s=performance.now();const f=t=>{if(!on)return;set(50-50*Math.cos((t-s)/700));requestAnimationFrame(f)};requestAnimationFrame(f)}</script></html>'''
 if __name__=='__main__':
-    build(); open('index.html','w').write(PAGE%base64.b64encode(open('Skate.ttf','rb').read()).decode())
+    build()
