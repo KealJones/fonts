@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fonts</title>
+<style>
+@font-face { font-family: Skate; src: url(skate/Skate.ttf); }
+@font-face { font-family: Spiffy; src: url(spiffy/Spiffy.ttf); font-weight: 1 1000; font-stretch: 50% 150%; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 18px/1.5 Helvetica, Arial, sans-serif; color: #111; }
+section { padding: clamp(24px, 5vw, 64px); }
+h1 { margin: 0; font-size: clamp(72px, 20vw, 280px); line-height: 1.1; font-weight: 400; }
+p { max-width: 40em; }
+a { color: inherit; display: inline-block; padding: 10px 24px 10px 0; }
+:focus-visible { outline: 3px solid; }
+#skate h1 { font-family: Skate; animation: edge 4s ease-in-out infinite alternate; }
+#spiffy { background: #f2b632; color: #1d1410; }
+#spiffy h1 { font-family: Spiffy; font-weight: 1000; animation: weight 4s ease-in-out infinite alternate; }
+@keyframes edge { from { font-variation-settings: 'EDGE' 0; } to { font-variation-settings: 'EDGE' 100; } }
+@keyframes weight { from { font-weight: 1000; } to { font-weight: 250; } }
+@media (prefers-reduced-motion: reduce) { h1 { animation: none !important; } }
+</style>
+<section id="skate">
+  <h1>Skate</h1>
+  <p>All caps, built like a skate park. One slider turns the quarter pipes into launch ramps.</p>
+  <a href="skate/">Try it</a><a href="skate/Skate.ttf" download>Download</a>
+</section>
+<section id="spiffy">
+  <h1>Spiffy</h1>
+  <p>1920s-ish, low in the waist, with sliders for weight, width, wonk and flare.</p>
+  <a href="spiffy/">Try it</a><a href="spiffy/Spiffy.ttf" download>Download</a>
+</section>
+<section>
+  <p>Free to use under the SIL Open Font License. <a href="https://github.com/KealJones/fonts">Source on GitHub</a><a href="https://kealjones.com/gradient-decent/font/">LLM Sans, the font that guesses your next word</a></p>
+</section>
+</html>

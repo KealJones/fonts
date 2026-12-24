@@ -1,0 +1,66 @@
+# Fonts
+
+Two variable fonts, drawn in Python. Try them at [kealjones.com/fonts](https://kealjones.com/fonts/).
+
+## [Skate](skate/)
+
+![Skate, smooth and sharp](skate/preview.png)
+
+All caps, built like a skate park: a slab on top of every stem, a ramp at its foot, and a flat top wherever a half pipe ends. It started as a design school project. Lowercase keys type the same capitals. Letters only so far, no numbers or punctuation.
+
+| Slider | Tag | From | To |
+| --- | --- | --- | --- |
+| Edge | `EDGE` | 0, quarter pipes | 100, launch ramps |
+
+## [Spiffy](spiffy/)
+
+![Spiffy at a few weights and widths](spiffy/preview.png)
+
+1920s-ish, based on the lettering of the Kealin.it logo: corners that stick out are soft, corners that cut in are sharp, and waists are low. Capitals, lowercase, numbers and punctuation. No accents yet.
+
+| Slider | Tag | From | To |
+| --- | --- | --- | --- |
+| Weight | `wght` | 1 | 1000 |
+| Width | `wdth` | 50 | 150 |
+| Wonk | `WONK` | 0, level | 1, nothing is quite level |
+| Flare | `FLAR` | -100, wide at the bottom | 100, wide at the top |
+
+Extras:
+
+- `!D` types the winking face from the logo
+- 3 to 14 underscores after a word draw a stroke back under it
+- `ss01` pointy A, `ss02` perfect-circle O C G Q @, `ss03` show-off S, `salt` all three
+
+## On a web page
+
+```css
+@font-face { font-family: Skate; src: url(Skate.ttf); }
+@font-face { font-family: Spiffy; src: url(Spiffy.ttf); font-weight: 1 1000; font-stretch: 50% 150%; }
+
+h1 { font-family: Skate; font-variation-settings: 'EDGE' 100; }
+h2 { font-family: Spiffy; font-weight: 800; font-stretch: 75%; font-variation-settings: 'FLAR' 60; }
+```
+
+## Changing them
+
+```sh
+pip install -r requirements.txt
+
+cd skate
+python3 build.py                          # Skate.ttf and index.html, the try-it page
+
+cd ../spiffy
+python3 build.py .                        # Spiffy.ttf, about 20 seconds
+python3 check.py Spiffy.ttf               # stray holes, touching letters and kinks, about a minute and a half
+python3 page.py Spiffy.ttf index.html     # the try-it page
+python3 parts.py .                        # Letter-parts.html, what the parts of letters are called
+
+cd ..
+npm i playwright && node preview.cjs      # the pictures in this README
+```
+
+Skate's letters are in `G` in `skate/build.py`, with the rules they follow at the top of the file. Spiffy's are functions in `spiffy/shapes.py`, one per letter.
+
+## License
+
+[SIL Open Font License 1.1](LICENSE), for the fonts and the code that builds them. Use them for anything, change them, and keep the copyright notice with them. The one thing nobody can do is sell the fonts by themselves.

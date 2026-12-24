@@ -1,0 +1,5 @@
+fonttools[woff]
+numpy
+scipy
+shapely
+uharfbuzz
