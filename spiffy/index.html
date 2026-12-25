@@ -17,10 +17,13 @@ h2, .face, .line, .styles, .sizes dd, .stage b, .grid, .piece { letter-spacing: 
 /* The cover: a catalogue page, ruled twice */
 .cover { padding-top: 0; padding-bottom: 0; }
 .frame { border: 6px solid var(--ink); outline: 1px solid var(--ink); outline-offset: 5px; margin: 6px; padding: clamp(18px, 3vw, 40px); }
-.cover h1 { margin: 0; font: 1000 calc((100vw - 2 * var(--gutter) - 2 * clamp(18px, 3vw, 40px) - 24px) / 2.5)/1.12 Spiffy; white-space: nowrap; text-align: center; touch-action: pan-y; cursor: move; user-select: none; -webkit-user-select: none; }
+.cover h1 { margin: 0; font: 1000 calc((100vw - 2 * var(--gutter) - 2 * clamp(18px, 3vw, 40px) - 24px) / 2.67)/1.12 Spiffy; white-space: nowrap; text-align: center; touch-action: pan-y; cursor: move; user-select: none; -webkit-user-select: none; }
+.cover h1.busy { position: relative; font-variation-settings: normal !important; }
+.cover h1.busy span { color: transparent; }
+.cover h1 svg { position: absolute; top: .885em; width: 1em; height: 1em; margin-left: .022em; overflow: visible; fill: currentColor; }
 .cover .row { display: flex; flex-wrap: wrap; gap: 18px 48px; justify-content: space-between; align-items: end; }
 .cover p { margin: 0; max-width: 30em; }
-.cover .hint { text-align: center; max-width: none; padding-bottom: 28px; }
+.cover .hint { text-align: center; max-width: none; padding-bottom: 28px; text-wrap: balance; }
 
 .details { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 48px clamp(24px, 4vw, 64px); }
 .details figure { margin: 0; }
@@ -55,7 +58,7 @@ h2, .face, .line, .styles, .sizes dd, .stage b, .grid, .piece { letter-spacing: 
 <main>
 <div class="cover">
   <div class="frame">
-    <h1 id="name">Spiffy</h1>
+    <h1 id="name">SPIFFY</h1>
     <p class="hint">Move across the name. Side to side is flare, up and down is wonk.</p>
     <div class="row">
       <p>A display face with a 1920s streak, out of the same drawer as gold leaf on shop windows and the back pages of old magazines.</p>
@@ -211,6 +214,32 @@ cover.onpointermove = (e) => {
   cover.style.fontVariationSettings = `'FLAR' ${Math.round(200 * Math.min(Math.max(x, 0), 1) - 100)}, 'WONK' ${Math.min(Math.max(1 - y, 0), 1).toFixed(2)}`;
 };
 cover.onpointerleave = () => (cover.style.fontVariationSettings = '');
+
+// Click the S to see what it went through. rejects.json has the ones that didn't make it.
+const hint = document.querySelector('.hint');
+cover.onclick = async (e) => {
+  const range = document.createRange(), total = 463;
+  range.setStart(cover.firstChild, 0);
+  range.setEnd(cover.firstChild, 1);
+  if (e.clientX > range.getBoundingClientRect().right || cover.classList.contains('busy')) return;
+  const done = `It only took ${total} variations to get to this\u00a0S.`;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return (hint.textContent = done);
+  hint.style.minHeight = `${hint.offsetHeight}px`; // so the page doesn't jump
+  cover.classList.add('busy');
+  try {
+    const rejects = await (await fetch('rejects.json')).json();
+    cover.innerHTML = '<span>S</span>PIFFY<svg viewBox="0 0 1000 1000" aria-hidden="true"><path/></svg>';
+    cover.lastChild.style.left = `${cover.firstChild.offsetLeft}px`;
+    for (const [i, d] of rejects.entries()) {
+      cover.querySelector('path').setAttribute('d', d);
+      hint.textContent = `S number ${1 + Math.round((i / rejects.length) ** 2 * (total - 1))}`;
+      await new Promise((go) => setTimeout(go, 110));
+    }
+  } catch {}
+  cover.textContent = 'SPIFFY';
+  hint.textContent = done;
+  cover.classList.remove('busy');
+};
 </script>
 <script src="../specimen.js"></script>
 </html>
