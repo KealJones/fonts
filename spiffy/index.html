@@ -20,7 +20,7 @@ h2, .face, .line, .styles, .sizes dd, .stage b, .grid, .piece { letter-spacing: 
 .cover h1 { margin: 0; font: 1000 calc((100vw - 2 * var(--gutter) - 2 * clamp(18px, 3vw, 40px) - 24px) / 2.67)/1.12 Spiffy; white-space: nowrap; text-align: center; touch-action: pan-y; cursor: move; user-select: none; -webkit-user-select: none; }
 .cover h1.busy { position: relative; font-variation-settings: normal !important; }
 .cover h1.busy span { color: transparent; }
-.cover h1 svg { position: absolute; top: .885em; width: 1em; height: 1em; margin-left: .022em; overflow: visible; fill: currentColor; }
+.cover h1 svg { position: absolute; top: .885em; width: 1em; height: 1em; margin-left: .022em; overflow: visible; fill: currentColor; fill-rule: evenodd; }
 .cover .row { display: flex; flex-wrap: wrap; gap: 18px 48px; justify-content: space-between; align-items: end; }
 .cover p { margin: 0; max-width: 30em; }
 .cover .hint { text-align: center; max-width: none; padding-bottom: 28px; text-wrap: balance; }
@@ -215,7 +215,7 @@ cover.onpointermove = (e) => {
 };
 cover.onpointerleave = () => (cover.style.fontVariationSettings = '');
 
-// Click the S to see what it went through. rejects.json has the ones that didn't make it.
+// Click the S to see what it went through. rejects.json has the ones that didn't make it, and how long to look at each.
 const hint = document.querySelector('.hint');
 cover.onclick = async (e) => {
   const range = document.createRange(), total = 463;
@@ -230,10 +230,10 @@ cover.onclick = async (e) => {
     const rejects = await (await fetch('rejects.json')).json();
     cover.innerHTML = '<span>S</span>PIFFY<svg viewBox="0 0 1000 1000" aria-hidden="true"><path/></svg>';
     cover.lastChild.style.left = `${cover.firstChild.offsetLeft}px`;
-    for (const [i, d] of rejects.entries()) {
+    for (const [i, [d, time]] of rejects.entries()) {
       cover.querySelector('path').setAttribute('d', d);
       hint.textContent = `S number ${1 + Math.round((i / rejects.length) ** 2 * (total - 1))}`;
-      await new Promise((go) => setTimeout(go, 110));
+      await new Promise((go) => setTimeout(go, time));
     }
   } catch {}
   cover.textContent = 'SPIFFY';
