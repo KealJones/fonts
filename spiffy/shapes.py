@@ -211,18 +211,30 @@ def spine(left, right, w, h, flat):
     return bow(left, q[0]), bow(right, -q[1])
 
 
-def ess(p, top, low, y0, y1, waist, w, h, a=44, b=26, flat=1.35):
-    """S, out of the B's parts: a bowl `top` wide over one `low` wide, sharing the stroke at the waist. Its ends are cut
-    at `a` and `b` degrees: the top one like the C's, the bottom one longer."""
+def ess(p, top, low, y0, y1, waist, w, h, flat=1.35):
+    """S, out of the B's parts: a bowl `top` wide over one `low` wide, sharing the stroke at the waist. From the top and the bottom
+    of the bowls, the ends run along part of a bigger circle and are cut square, at 48 degrees like the C's."""
     up, down = (y1 + waist - h / 2) / 2, (y0 + waist + h / 2) / 2  # the middles of the bowls
     big, small = y1 - up, down - y0
     left, right = spine(((0, up), (low - w, down)), ((w, up), (low, down)), w, h, flat)
-    out = arc(top / 2, up, top / 2, big, a, 180) + curve(*left)
-    out += arc(low / 2, down, low / 2 - w, small - h, 0, b - 180)[1:] + arc(low / 2, down, low / 2, small, b - 180, 0)
-    out += curve(*right[::-1]) + arc(top / 2, up, top / 2 - w, big - h, 180, a)[1:]
-    ends = [k for k in range(len(out) - 1) if out[k][0] == out[k + 1][0] == 's']
-    for k in (0, ends[0], ends[0] + 1, len(out) - 1):
-        out[k] = ('c', *out[k][1:])
+    sin, cos = math.sin(math.radians(48)), math.cos(math.radians(48))
+    r, thick = top * 0.604, h + (w - h) * 0.3
+
+    def end(x, y, side):
+        """The outer and inner edge of an end, from the level spot at (x, y) on the outside to the cut. `side` is 1 for the top end."""
+        tip = x + side * r * cos, y - side * r * (1 - sin)
+        edges = []
+        for a, b, (c, d) in ((x, y, tip), (x, y - side * h, (tip[0] - side * thick * cos, tip[1] - side * thick * sin))):
+            run = (b - d) / cos  # how far back along the end's direction the level line is
+            k = 0.644  # makes a circle's arc of it
+            turn = c - run * sin
+            edges.append([('s', a, b), *curve((a, b), (a + (turn - a) * k, b), (c - run * sin * k, d + run * cos * k), (c, d), 4)])
+            edges[-1][-1] = ('c', c, d)
+        return edges
+
+    (over, under), (sole, tongue) = end(top / 2, y1, 1), end(low / 2, y0, -1)
+    out = over[::-1] + arc(top / 2, up, top / 2, big, 90, 180)[1:] + curve(*left) + arc(low / 2, down, low / 2 - w, small - h, 0, -90)[1:] + tongue[1:]
+    out += sole[::-1] + arc(low / 2, down, low / 2, small, -90, 0)[1:] + curve(*right[::-1]) + arc(top / 2, up, top / 2 - w, big - h, 180, 90)[1:] + under[1:]
     return [out]
 
 
@@ -454,12 +466,12 @@ def _(p):
 @letter('S', tilt=-1.5, side='rr')
 def _(p):
     """Wide enough to sit next to the circles. The narrow one goes with the narrow O."""
-    return ess(p, p.x(560), p.x(560), -10, 760, WAIST + 35, p.w, p.h)
+    return ess(p, p.x(560), p.x(525), -10, 760, WAIST + 35, p.w, p.h)
 
 
 @letter('S.alt', tilt=-1.5, side='rr')
 def _(p):
-    return ess(p, p.x(BIG + 10), p.x(SMALL + 45), -10, 760, WAIST + 30, p.w, p.h)  # nudged up and out, or it slides off to the right
+    return ess(p, p.x(475), p.x(445), -10, 760, WAIST + 30, p.w, p.h)
 
 
 @letter('T', tilt=0.7, side='dd')
@@ -709,7 +721,7 @@ def _(p):
 @letter('s', tilt=-1.5, side='rr')
 def _(p):
     p = p.small()
-    return ess(p, p.x(380), p.x(372), -6, XH + 6, XH * 0.45, p.w * 0.97, p.h * 0.92)
+    return ess(p, p.x(380), p.x(356), -6, XH + 6, XH * 0.45, p.w * 0.97, p.h * 0.92)
 
 
 @letter('t', side='dd')
@@ -1094,7 +1106,7 @@ def _(p):
 def _(p):
     wide = p.x(460)
     w = p.w * 0.6
-    return [*ess(p, wide, wide * 0.95, 0, 750, WAIST + 30, p.w * 0.95, p.h * 0.95), stem(p, wide / 2 - w / 2, 650, 840, w=w), stem(p, wide / 2 - w / 2, -90, 100, w=w)]
+    return [*ess(p, wide, wide * 0.94, 0, 750, WAIST + 30, p.w * 0.95, p.h * 0.95), stem(p, wide / 2 - w / 2, 650, 840, w=w), stem(p, wide / 2 - w / 2, -90, 100, w=w)]
 
 
 @letter('cent', '¢', side='rd')
