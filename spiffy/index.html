@@ -218,7 +218,7 @@ cover.onpointerleave = () => (cover.style.fontVariationSettings = '');
 // Click the S to see what it went through. rejects.json has the ones that didn't make it, and how long to look at each.
 const hint = document.querySelector('.hint');
 cover.onclick = async (e) => {
-  const range = document.createRange(), total = 463;
+  const range = document.createRange(), total = 473;
   range.setStart(cover.firstChild, 0);
   range.setEnd(cover.firstChild, 1);
   if (e.clientX > range.getBoundingClientRect().right || cover.classList.contains('busy')) return;
