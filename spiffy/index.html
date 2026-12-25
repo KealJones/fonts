@@ -227,7 +227,7 @@ cover.onclick = async (e) => {
   hint.style.minHeight = `${hint.offsetHeight}px`; // so the page doesn't jump
   cover.classList.add('busy');
   try {
-    const rejects = await (await fetch('rejects.json')).json();
+    const rejects = await (await fetch('rejects.json', { cache: 'no-cache' })).json();
     cover.innerHTML = '<span>S</span>PIFFY<svg viewBox="0 0 1000 1000" aria-hidden="true"><path/></svg>';
     cover.lastChild.style.left = `${cover.firstChild.offsetLeft}px`;
     for (const [i, [d, time]] of rejects.entries()) {
