@@ -27,7 +27,7 @@ h2, .face, .line, .styles, .sizes dd, .stage b, .grid, .piece { letter-spacing: 
 
 .details { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 48px clamp(24px, 4vw, 64px); }
 .details figure { margin: 0; }
-.shot { height: 300px; overflow: hidden; border: var(--rule); position: relative; margin-bottom: 16px; font: 1000 230px/1 Spiffy; white-space: nowrap; display: flex; justify-content: center; align-items: center; }
+.shot { container-type: inline-size; height: 300px; overflow: hidden; border: var(--rule); position: relative; margin-bottom: 16px; font: 1000 230px/1 Spiffy; white-space: nowrap; display: flex; justify-content: center; align-items: center; }
 .shot hr { position: absolute; left: 0; right: 0; margin: 0; border: 0; border-top: 3px solid var(--accent); }
 
 .features { display: grid; grid-template-columns: minmax(8em, 1fr) 2fr 2fr; margin: 0; align-items: center; }
@@ -72,9 +72,9 @@ h2, .face, .line, .styles, .sizes dd, .stage b, .grid, .piece { letter-spacing: 
   <p>Spiffy started as the lettering on a logo, for a clothing brand called Kealin.it. The logo had a few habits, and the whole alphabet follows them.</p>
   <div class="details">
     <figure><div class="shot"><svg viewBox="70 -235 330 270" preserveAspectRatio="xMidYMid slice" width="100%" height="100%" aria-hidden="true"><text font-size="1000" fill="currentColor">E</text></svg></div>Corners that stick out are rounded. Corners that cut in stay sharp.</figure>
-    <figure><div class="shot"><hr style="top:calc(50% + .03em)">BEPR</div>A low waist and a big top. B, E, F, H, P and R all bend at the same line.</figure>
-    <figure><div class="shot" style="gap:.18em"><span style="font-variation-settings:'FLAR' -100">H</span><span>H</span><span style="font-variation-settings:'FLAR' 100">H</span></div>Flare makes every stem swell at the bottom, or at the top.</figure>
-    <figure><div class="shot"><span style="font-variation-settings:'WONK' 1">HONK</span></div>Wonk tips each letter a little, the way a sign painter in a hurry would.</figure>
+    <figure><div class="shot"><hr style="font-size:min(1em,42cqw);top:calc(50% + .03em)"><span style="font-size:min(1em,42cqw)">BEPR</span></div>A low waist and a big top. B, E, F, H, P and R all bend at the same line.</figure>
+    <figure><div class="shot"><span style="font-size:min(1em,42cqw);display:flex;gap:.18em"><span style="font-variation-settings:'FLAR' -100">H</span><span>H</span><span style="font-variation-settings:'FLAR' 100">H</span></span></div>Flare makes every stem swell at the bottom, or at the top.</figure>
+    <figure><div class="shot"><span style="font-size:min(1em,36cqw);font-variation-settings:'WONK' 1">HONK</span></div>Wonk tips each letter a little, the way a sign painter in a hurry would.</figure>
   </div>
 </section>
 
@@ -141,12 +141,12 @@ h2, .face, .line, .styles, .sizes dd, .stage b, .grid, .piece { letter-spacing: 
         <text x="338" y="312" fill="#fff5e0" data-deep="#d8452e 14, #27324f 26, #dc9685 36">HOTSY</text>
         <text x="338" y="478" fill="#fff5e0" data-deep="#d8452e 14, #27324f 26, #dc9685 36">TOTSY</text>
         <text x="350" y="585" font-size="78" fill="#fff5e0" style="font-stretch:102%">EVERYDAY!</text></g>
-        <path fill="#d8452e" d="M80 76Q80 120 124 120Q80 120 80 164Q80 120 36 120Q80 120 80 76"/><path fill="#d8452e" d="M628 418Q628 470 680 470Q628 470 628 522Q628 470 576 470Q628 470 628 418"/><path fill="#fff5e0" d="M560 36Q560 62 586 62Q560 62 560 88Q560 62 534 62Q560 62 560 36"/><path fill="#fff5e0" d="M38 306Q38 330 62 330Q38 330 38 354Q38 330 14 330Q38 330 38 306"/><path fill="#fff5e0" d="M664 310Q664 330 684 330Q664 330 664 350Q664 330 644 330Q664 330 664 310"/>
+        <path fill="#d8452e" d="M80 76Q80 120 124 120Q80 120 80 164Q80 120 36 120Q80 120 80 76"/><path fill="#d8452e" d="M646 520Q646 564 690 564Q646 564 646 608Q646 564 602 564Q646 564 646 520"/><path fill="#fff5e0" d="M560 36Q560 62 586 62Q560 62 560 88Q560 62 534 62Q560 62 560 36"/><path fill="#fff5e0" d="M38 306Q38 330 62 330Q38 330 38 354Q38 330 14 330Q38 330 38 306"/><path fill="#fff5e0" d="M664 310Q664 330 684 330Q664 330 664 350Q664 330 644 330Q664 330 664 310"/>
       </svg>
     </figure>
     <figure class="piece squeeze"><img src="mother.svg" width="640" height="860" loading="lazy" alt="Beveled cream letters on teal, packed edge to edge: Tell your mother I said hello. She will know what it means."></figure>
     <figure class="piece banner" role="img" aria-label="Better 2 late than never, with a huge outlined 2 and a red dot that says late">
-      <svg viewBox="0 0 1400 560"><text x="650" y="462" font-size="560" text-anchor="middle" fill="#f3ead6" stroke="#4c8068" stroke-width="44" stroke-linejoin="round" paint-order="stroke" data-deep="#20352c 50">2</text>
+      <svg viewBox="0 -24 1400 594"><text x="650" y="462" font-size="560" text-anchor="middle" fill="#f3ead6" stroke="#4c8068" stroke-width="44" stroke-linejoin="round" paint-order="stroke" data-deep="#20352c 50">2</text>
         <circle cx="850" cy="300" r="122" fill="#c04a2f"/><text transform="translate(850 333) skewY(-8)" font-size="98" text-anchor="middle" fill="#f3ead6" style="font-stretch:75%">late</text>
         <g fill="#20352c" font-size="122"><text x="465" y="342" text-anchor="end">Better</text><text x="1010" y="278">than</text><text x="1010" y="400">never</text></g></svg>
     </figure>

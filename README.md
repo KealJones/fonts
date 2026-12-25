@@ -4,7 +4,7 @@ Two variable fonts, drawn in Python. Try them at [kealjones.com/fonts](https://k
 
 ## [Skate](skate/)
 
-![Skate, smooth and sharp](skate/preview.png)
+![SKATE and its alphabet twice: curved on blue, straight cuts in yellow on black](skate/preview.png)
 
 All caps, built like a skate park: a slab on top of every stem, a ramp at its foot, and a flat top wherever a half pipe ends. It started as a design school project. Lowercase keys type the same capitals. Letters only so far, no numbers or punctuation.
 
@@ -16,7 +16,7 @@ All caps, built like a skate park: a slab on top of every stem, a ramp at its fo
 
 ## [Spiffy](spiffy/)
 
-![Spiffy at a few weights and widths](spiffy/preview.png)
+![SPIFFY with its winking face, a few weights and widths, every letter, and three posters set in it](spiffy/preview.png)
 
 1920s-ish, based on the lettering of the Kealin.it logo: corners that stick out are soft, corners that cut in are sharp, and waists are low. Capitals, lowercase, numbers and punctuation. No accents yet.
 
