@@ -117,7 +117,7 @@ def mackie():
     ps = re.findall(r'<path d="([^"]*)" class="cls-(\d)"', (HERE / 'mackie.svg').read_text())
     def get(i):
         pen = RecordingPen(); parse_path(ps[i][0], pen)
-        return flat(pen.value, 8)
+        return flat(pen.value, 20)
     ball = Point(749.6, 114.4)
     glove = shape(get(11))
     # the ball and his fingertip share an outline: cut the ball away, then give the fingertip its own
@@ -211,7 +211,7 @@ def poster():
     # Mackie, with a cream edge like a cut-out photo
     body, art = mackie()
     s, mx, my = .5, 78, 418
-    edge = affinity.affine_transform(body.buffer(13).simplify(.4), [s, 0, 0, s, mx, my])
+    edge = affinity.affine_transform(body.buffer(13, 32), [s, 0, 0, s, mx, my])
     o.append(path(loops(edge), CREAM, 'fill-rule="evenodd"'))
     o.append(f'<g transform="translate({mx} {my}) scale({s})">{art}</g>')
     o.append(hat(mx + 318 * s, my + 60 * s, -12, .6))
@@ -222,18 +222,18 @@ def poster():
         ('M426 42q44 0 84-14M436 52q34-1 60-9', 5),                                  # brush
         ('M422 508q-9 11 0 24M405 512q-7 9 0 17M488 512q9 11 0 24M505 514q7 9 0 17', 4),             # lift
         ('M34 500c-10 34 26 40 22 16c-4-20-30 4-16 40c6 16 16 26 24 32M64 588l-18 0M64 588l-2-18', 4),  # loopy arrow
-        ('M552 342l14-16M566 362l18-6', 4),
+        ('M550 342l12-15M563 361l14-6', 4),
         ('M534 566l24 4l-22 14l26 4l-24 14l26 5l-20 12', 4),                                         # zigzag
         ('M41 402a5 5 0 0 1 8 6a11 11 0 0 1-18-6a17 17 0 0 1 30-6a22 22 0 0 1-8 28', 3.5))]          # spiral
     o.append(path('M36 638l20-28l-3 20l14-2l-22 32l4-22z', GOLD))                                    # bolt
-    o.append(rabbit(60, 836, .52))
+    o.append(rabbit(49, 846, .46))
     o += [card(452, 748, -24, 'K', RED, .72), card(500, 790, 14, '7', RED, .72), card(440, 826, -8, 'A', INK, .72)]
     o += [pen('M532 748q8 8 8 20M400 800q-8 8-7 18', 3.5)]
     o += [line('ta-da!', 508, 706, 27, turn=-12, fill=GOLD, wdth=80)]
-    o += [sparkle(44, 452, 17, line=True), sparkle(552, 530, 20), sparkle(404, 398, 15, GOLD), sparkle(556, 650, 12, GOLD)]
+    o += [sparkle(44, 452, 17, line=True), sparkle(552, 530, 20), sparkle(376, 392, 14, GOLD), sparkle(556, 650, 12, GOLD)]
 
     # What he does about it
-    top = lambda t: 896 - 26 * math.cos(math.pi * 2 * t) - 8 * t
+    top = lambda t: 908 - 24 * math.cos(math.pi * 2 * t) - 8 * t
     mid = lambda t: 976 - 14 * math.cos(math.pi * 2 * t) - 8 * t
     o.append(path(bend('LEVITATES', 40, 560, top, mid, slant=10, wdth=80), CREAM))
     o.append(path(bend('A HAM', 40, 392, lambda t: mid(t * .68) + 11, lambda t: 1050 - 16 * t * t, wdth=88), GOLD))
@@ -243,8 +243,8 @@ def poster():
         t = x / w
         return 34 + 376 * t, 1066 - 22 * t * t + ((y - lo) / (hi - lo) - .5) * (17 - 12 * t)
     o.append(path([[swoosh(x, y) for x, y in l] for l in ls], CREAM))
-    o.append(burst(480, 1018, 54, 18, CREAM))
-    o += [line(t, 480, y, c, turn=-8, fill=DEEP, **ax) for t, y, c, ax in (('NO WIRES', 1003, 13, dict(wdth=80)), ('NO MIRRORS', 1023, 13, dict(wdth=70)), ('no refunds', 1042, 11, dict(wght=700)))]
+    o.append(burst(482, 1024, 52, 18, CREAM))
+    o += [line(t, 482, y + 6, c, turn=-8, fill=DEEP, **ax) for t, y, c, ax in (('NO WIRES', 1003, 13, dict(wdth=80)), ('NO MIRRORS', 1023, 13, dict(wdth=70)), ('no refunds', 1042, 11, dict(wght=700)))]
     o += [line('Doors at 8. Bring your own ham.', 40, 1096, 12, 'start', wght=640), checks(W - 40 - 9 * 27, 1080, 27, 2)]
     o += [line('!D  Kealin!t presents', 36, 800, 13, 'start', turn=-90, wght=640), line('Ham may be startled', 572, 850, 13, 'start', turn=-90, wght=640)]
 
@@ -334,7 +334,8 @@ def soda():
     shine = halftone(face, lambda x, y: .85 - math.hypot(x - cx + 70, y - cy + 80) / 190, 6)
     out.append(group('Cap', ink(affinity.translate(teeth, 8, 9), BLACK), ink(teeth, PAPER), ink(face, BLACK), path(loops(shine), '#5a4a40'),
                      ink(Point(cx, cy).buffer(158, 64).difference(Point(cx, cy).buffer(155, 64)), PAPER, .5)))
-    out.append(group('Cap_words', ink(arch('COLD AS YOUR EX', cx, cy, 124, 25), PAPER, .5), ink(word('Drink', cx - 6, 143, 25, skew=-9, wght=620, wdth=110), PAPER, .4),
+    cold, drink = arch('COLD AS YOUR EX', cx, cy, 124, 25), word('Drink', cx - 6, 143, 25, skew=-9, wght=620, wdth=110)
+    out.append(group('Cap_words', ink(cold, PAPER, .3), ink(drink, PAPER, .2),
                      ink(word('SODA', cx + 14, 326, 52, skew=-9, wdth=118), PAPER)))
 
     # the name: outline and shadow in black, orange printed a hair off
@@ -354,7 +355,7 @@ def soda():
     glint = LineString([(-37, -52), (-35, -76), (-24, -102)]).buffer(4)
     out.append(group('Bottle', ink(put(glass.buffer(14)), PAPER), ink(put(glass.buffer(4)), BLACK), ink(put(glass.buffer(-4)), PAPER), ink(put(affinity.translate(pop, -1.5, 1)), ORANGE),
                      path(loops(shade), BLACK), ink(put(unary_union([ribs, box(-24, -218, 24, -196)])), BLACK, .4), ink(put(unary_union([glint, box(-18, -213, 18, -201)])), PAPER, .4),
-                     ink(put(Point(0, 6).buffer(40)), BLACK), ink(put(Point(0, 6).buffer(33)), PAPER), ink(put(word('!D', 0, 23, 34)), BLACK, .3)))
+                     ink(put(Point(0, 6).buffer(40)), BLACK), ink(put(Point(0, 6).buffer(33)), PAPER), ink(put(word('!D', 0, 23, 34)), BLACK, .1)))
 
     # how fizzy
     cups = []
@@ -363,16 +364,17 @@ def soda():
         disc = Point(x, y).buffer(23)
         fizz = unary_union([Point(x + rr * math.cos(a), y + rr * math.sin(a)).buffer(rng.uniform(1.6, 4.6)) for _ in range(n) for a in [rng.random() * 6.28] for rr in [(24 if k == 3 else 17) * rng.random() ** .5]])
         level = disc.buffer(-2).intersection(box(x - 30, y + 3, x + 30, y + 30)) if k == 0 else fizz
-        cups.append(ink(disc, PAPER) + ink(level, BLACK, .4) + ink(word(label, x, y + 38, 10.5, wght=800), BLACK, .15))
+        cups.append(ink(disc, PAPER) + ink(level, BLACK, .2) + ink(word(label, x, y + 38, 10.5, wght=800), BLACK, .15))
     out.append(group('Fizz_chart', *cups))
-    spray = unary_union([Point(x, y).buffer(r_) for x, y, r_ in ((602, 28, 5), (570, 30, 7), (586, 20, 4), (640, 34, 8), (656, 60, 5), (548, 52, 4), (664, 28, 3.5), (556, 22, 3))])
+    spray = unary_union([Point(x, y).buffer(r_) for x, y, r_ in ((582, 45, 5), (567, 29, 7), (585, 21, 4), (660, 24, 5.5), (655, 62, 5), (548, 52, 4), (552, 20, 3))])
     out.append(group('Bubbles', ink(spray.buffer(3), BLACK, .4), ink(spray, PAPER, .3)))
 
     # the band along the bottom
     band = box(9, 412, w - 9, 456)
     coin = Point(62, 416).buffer(45)
     cent = word('5¢', 62, 436, 40)
-    out.append(group('Band', ink(band, BLACK, 1.2), ink(word('NOW WITH ORANGE', 124, 445, 23, 'start', wdth=92), PAPER, .5), ink(word('The pop for all purposes', w - 26, 443, 17.5, 'end', wght=560, wdth=104), PAPER, .3)))
+    now, purposes = word('NOW WITH ORANGE', 124, 445, 23, 'start', wdth=92), word('The pop for all purposes', w - 26, 443, 17.5, 'end', wght=560, wdth=104)
+    out.append(group('Band', ink(band, BLACK, 1.2), ink(now, PAPER, .3), ink(purposes, PAPER, .15)))
     out.append(group('Price', ink(coin.buffer(7), PAPER), ink(coin, BLACK), ink(coin.buffer(-5), ORANGE), ink(cent, PAPER, .5)))
 
     # wear, on top of everything: hide or delete this group for the clean version
@@ -383,41 +385,47 @@ def soda():
     anywhere = lambda: (rng.uniform(0, w), rng.uniform(0, h))
     scratches = [LineString([(x, y), (x + rng.uniform(-9, 9), y + rng.uniform(8, 26)), (x + rng.uniform(-16, 16), y + rng.uniform(26, 60))]).buffer(rng.uniform(.25, .7), 1) for x, y in (near() for _ in range(22))]
     chips = specks(rng, 1100, .5, 3.4, near) + specks(rng, 700, .4, 2.2, anywhere) + specks(rng, 260, .8, 6, rub) + specks(rng, 200, .8, 6, side)
-    out.append(group('Texture', group('Missing_ink', path(chips, PAPER), path(loops(unary_union(scratches)), PAPER)), group('Ink_specks', path(specks(rng, 260, .4, 2, anywhere), BLACK))))
+    words = unary_union([cold.buffer(4), now.buffer(4), cent.buffer(4), drink.buffer(12), purposes.buffer(14)])  # a chip beside a word reads as a full stop
+    keep = lambda marks, where: path(loops(unary_union([Polygon(m).buffer(0) for m in marks]).intersection(where)), fill=PAPER if where is not page else BLACK)
+    page = box(0, 0, w, h)  # opened by itself, the file shows whatever hangs over the edge
+    out.append(group('Texture', group('Missing_ink', keep(chips + loops(unary_union(scratches)), page.difference(words))), group('Ink_specks', keep(specks(rng, 260, .4, 2, anywhere), page))))
     return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}">{"".join(out)}</svg>\n'
 
 
-def carve(geom, depth, tones):
-    """Cut a shape into the sloping sides of raised letters. Returns {tone: shape} and what's left on top."""
+def carve(geom, depth, tones, step=.75):
+    """Cut a shape into the sloping sides of raised letters. Returns {tone: shape} and what's left on top.
+    It goes in a sliver at a time, so slopes that run into each other meet in a clean ridge."""
     light = (-.55, -.835)
     slopes = {}
-    for p in getattr(geom, 'geoms', [geom]):
-        for hole, r_ in enumerate((p.exterior, *p.interiors)):
-            pts = list(r_.coords)[:-1]
-            if r_.is_ccw != (hole == 0):  # walk with the inside always on the same hand
-                pts.reverse()
-            n = len(pts)
-            normal = []
-            for (ax, ay), (bx, by) in zip(pts, pts[1:] + pts[:1]):
-                size = math.hypot(bx - ax, by - ay) or 1
-                normal.append((-(by - ay) / size, (bx - ax) / size))  # points inward
-            corner = []
-            for k in range(n):
-                (ax, ay), (bx, by) = normal[k - 1], normal[k]
-                scale = depth / max(.05, 1 + ax * bx + ay * by)
-                corner.append((pts[k][0] + (ax + bx) * scale, pts[k][1] + (ay + by) * scale))
-            for k in range(n):
-                m = (k + 1) % n
-                glow = -(normal[k][0] * light[0] + normal[k][1] * light[1])
-                tone = min(tones - 1, int((glow + 1) / 2 * tones))
-                slopes.setdefault(tone, []).append(Polygon([pts[k], pts[m], corner[m], corner[k]]).buffer(.06))
-    top = geom.buffer(-depth, join_style='mitre')
-    return {t: unary_union(q).intersection(geom).difference(top) for t, q in slopes.items()}, top
+    for _ in range(round(depth / step)):
+        inner = geom.buffer(-step, join_style='mitre', mitre_limit=12)
+        for p in getattr(geom, 'geoms', [geom]):
+            for hole, r_ in enumerate((p.exterior, *p.interiors)):
+                pts = list(r_.coords)[:-1]
+                if r_.is_ccw != (hole == 0):  # walk with the inside always on the same hand
+                    pts.reverse()
+                n = len(pts)
+                normal = []
+                for (ax, ay), (bx, by) in zip(pts, pts[1:] + pts[:1]):
+                    size = math.hypot(bx - ax, by - ay) or 1
+                    normal.append((-(by - ay) / size, (bx - ax) / size))  # points inward
+                corner = []
+                for k in range(n):
+                    (ax, ay), (bx, by) = normal[k - 1], normal[k]
+                    scale = step / max(.05, 1 + ax * bx + ay * by)
+                    corner.append((pts[k][0] + (ax + bx) * scale, pts[k][1] + (ay + by) * scale))
+                for k in range(n):
+                    m = (k + 1) % n
+                    glow = -(normal[k][0] * light[0] + normal[k][1] * light[1])
+                    tone = min(tones - 1, int((glow + 1) / 2 * tones))
+                    slopes.setdefault(tone, []).append(Polygon([pts[k], pts[m], corner[m], corner[k]]).buffer(.04).intersection(geom))
+        geom = inner
+    return {t: unary_union(q) for t, q in slopes.items()}, geom
 
 
 def mother():
-    """Every line is stretched to the same width, each letter bites the one before it, then it's all carved."""
-    w, h, size, gap, tight = 640, 860, 146, 6, .035
+    """Every line is stretched to the same width, then the letters are carved."""
+    w, h, wide, size, gap = 640, 860, 556, 143, 9
     teal = '#1f6f78'
     done = []
     for row, text in enumerate(('TELL YOUR', 'MOTHER', 'I SAID', 'HELLO')):
@@ -425,37 +433,38 @@ def mother():
             out, x = [], 0
             for ch in text:
                 if ch == ' ':
-                    x += .13 if len(text) > 8 else .3  # the long line only just fits
+                    x += 14 if len(text) > 8 else 40  # the long line only just fits
                     continue
                 ls, cw = letters(ch, wdth=wdth)
-                out.append((x, ls)); x += cw + tight 
-            return out, x - tight
+                out.append((x, ls)); x += cw * size + gap
+            return out, x - gap
         lo, hi = 50, 150
         for _ in range(20):
             mid = (lo + hi) / 2
-            lo, hi = (mid, hi) if cells(mid)[1] * size < 560 else (lo, mid)
-        assert abs(cells(lo)[1] * size - 560) < 3, text
-        for x, ls in cells(lo)[0]:
-            done.append(solid([[(40 + (px + x) * size, 218 + row * 148 + py * size) for px, py in l] for l in ls]).simplify(.12))
-    shown = [g.difference(unary_union(done[k + 1:]).buffer(gap)).buffer(-.6).buffer(.6) if k + 1 < len(done) else g for k, g in enumerate(done)]
-    shown = [unary_union([q for q in getattr(g, 'geoms', [g]) if q.area > 60]) for g in shown]
+            lo, hi = (mid, hi) if cells(mid)[1] < wide else (lo, mid)
+        found, got = cells(lo)
+        assert abs(got - wide) < 12, (text, got)
+        for x, ls in found:
+            g = solid([[(42 + (x + px * size) * wide / got, 200 + row * 161 + py * size) for px, py in l] for l in ls])
+            done.append(g.buffer(-5, join_style='mitre').buffer(5, join_style='mitre').simplify(.03).intersection(g.buffer(2.5)))  # crisp corners
+    assert all(a.distance(b) > 5 for i, a in enumerate(done) for b in done[:i]), 'letters bump into each other'
 
     ramp = ['#d9b48a', '#f7e6c4', '#ffffff']  # shaded side, face, lit side
     blend = lambda a, b, t: '#' + ''.join(f'{round(int(a[k:k+2], 16) * (1 - t) + int(b[k:k+2], 16) * t):02x}' for k in (1, 3, 5))
-    ramp = [blend(a, b, t / 12) for a, b in zip(ramp, ramp[1:]) for t in range(12)] + ramp[-1:]
+    ramp = [blend(a, b, t / 24) for a, b in zip(ramp, ramp[1:]) for t in range(24)] + ramp[-1:]
     sides, tops = {}, []
-    for g in shown:
-        cut, top = carve(g.buffer(-5, join_style='mitre').buffer(5, join_style='mitre').simplify(.15).intersection(g.buffer(2.5)), 9, len(ramp))
+    for g in done:
+        cut, top = carve(g, 9, len(ramp))
         tops.append(top)
         for t, q in cut.items():
             sides.setdefault(t, []).append(q)
-    every = unary_union(shown)
+    every = unary_union(done)
     o = [f'<rect width="{w}" height="{h}" fill="{teal}"/>',
          path(loops(every.buffer(3.5)), '#2f8791', 'transform="translate(-2 -2.5)"'), path(loops(deep(every.buffer(2.5), 8)), '#134a51'),
-         path(loops(every.buffer(1.2)), '#8a6a45')]
-    o += [path(loops(unary_union(q)), ramp[t], f'stroke="{ramp[t]}" stroke-width=".5" fill-rule="evenodd"') for t, q in sorted(sides.items())]
+         path(loops(every.buffer(1.2)), '#8a6a45'), path(loops(every), '#f7e6c4', 'fill-rule="evenodd"')]
+    o += [path(loops(unary_union(q)), ramp[t], f'stroke="{ramp[t]}" stroke-width=".3" fill-rule="evenodd"') for t, q in sorted(sides.items())]
     o.append(path(loops(unary_union(tops)), '#f7e6c4', 'fill-rule="evenodd"'))
-    o.append(line('She will know what it means.', w / 2, 768, 21, fill='#f7e6c4', wght=700))
+    o.append(line('She will know what it means.', w / 2, 780, 21, fill='#f7e6c4', wght=700))
     return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}">{"".join(o)}</svg>\n'
 
 
