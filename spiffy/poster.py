@@ -510,9 +510,10 @@ def slab(face, away, deep, cuts=12):
 
 def film():
     """A cartoon title card: the rabbit at the front of a runaway trolley. trolley.py paints what's behind him."""
-    w, h = 900, 675
+    left_, top_, w, h = 108, -281, 654, 981  # the same view of the scene as trolley.py
+    place = f'x="{left_}" y="{top_}" width="{w}" height="{h}"'
     rng = random.Random(27)
-    page = box(0, 0, w, h)
+    page = box(left_, top_, left_ + w, top_ + h)
     washes = []
 
     def fade(top, bottom):
@@ -520,36 +521,40 @@ def film():
         return f'url(#w{len(washes) - 1})'
 
     paint = base64.b64encode((HERE / 'trolley.webp').read_bytes()).decode()  # a picture inside an <img> can't load another file
-    o = [f'<image width="{w}" height="{h}" href="data:image/webp;base64,{paint}"/>']
-    o += [line('PLEASE DO NOT TALK TO', 749, 517.5, 11, fill='#26241f', wdth=92, wght=800), line('THE RABBIT', 749, 545, 21.5, fill='#26241f', wdth=106)]
-    o += [line(t, 299, y, 7, 'start', fill='#26241f', wdth=84) for t, y in (('slow', 537), ('fast', 551), ('oops', 565))] + [path('M331 561.5l-6-3.5v7z', '#26241f')]
-
+    o = [f'<image {place} href="data:image/webp;base64,{paint}"/>']
     # the title: slabs of letters climbing to the right, lit from the top left
     glow, faces = fade('#fbf8ef', '#c9c5b9'), []
-    for text, x0, x1, left, right, tall, grow, wd in (('TROLLEY', 168, 640, 195, 161, 66, 14, 104), ('TROUBLES!', 206, 742, 283, 250, 66, 14, 88)):
+    for text, x0, x1, left, right, tall, grow, wd in (('TROLLEY', 146, 654, 84, 48, 86, 18, 88), ('TROUBLES!', 156, 728, 198, 162, 84, 18, 74)):
         foot = lambda t: left + (right - left) * t - 9 * math.sin(math.pi * t)
         faces.append(solid(bend(text, x0, x1, lambda t: foot(t) - tall - grow * t - 5 * math.sin(math.pi * t), foot, slant=14, wdth=wd)))
     name = unary_union(faces)
-    sides, whole = slab(name, (560, 760), .046)
+    sides, whole = slab(name, (520, 900), .042)
     o.append(path(loops(affinity.translate(whole, 8, 10)), '#000', 'opacity=".6" filter="url(#soft)"'))
     o += [path(loops(whole.buffer(.9)), '#0d0c0b')] + [path(loops(g), tone, f'stroke="{tone}" stroke-width=".3"') for tone, g in sides]
-    o += [path(loops(name), glow, 'stroke="#fffdf6" stroke-width=".7"'), f'<g clip-path="url(#name)"><rect width="{w}" height="{h}" filter="url(#stone)"/></g>']
-    o += [line('OSWALD THE LUCKY RABBIT', 450, 66, 20, fill='#e9e5da', wght=860, wdth=112), line('in', 262, 100, 16, fill='#d8d4c9', wght=700)]
+    o += [path(loops(name), glow, 'stroke="#fffdf6" stroke-width=".7"'), f'<g clip-path="url(#name)"><rect {place} filter="url(#stone)"/></g>']
+    def credit(text, y, cap, **axes):
+        """Pale letters standing just off the card, so they drop a hard black shadow."""
+        ls, wide = letters(text, **axes)
+        g = solid([[(435 + cap * (px - wide / 2), y + cap * py) for px, py in l] for l in ls])
+        shade = unary_union([affinity.translate(g, -k * .5, k * .6) for k in range(round(cap / 6) + 2)])
+        return path(loops(affinity.translate(shade.buffer(1), -2, 3)), '#000', 'opacity=".95" filter="url(#close)"') + path(loops(shade.buffer(.7)), '#0b0a09') + path(loops(g), fade('#f3efe4', '#bdb9ad'))
+    o += [line('!D  A Kealin!t Picture', 435, -222, 12, fill='#d8d4c9', wght=260, wdth=135), credit('OSWALD', -154, 42, wght=900, wdth=128), credit('THE LUCKY RABBIT', -112, 27, wght=880, wdth=91),
+          line('IN', 435, -68, 27, fill='#f3efe4', wght=170, wdth=150)]
 
-    scale, dx, dy = .576, 190, 87
-    o.append(f'<g transform="translate({dx} {dy}) scale({scale})">{oswald()}</g>')
-    o.append(line('!D Kealin!t', 872, 652, 15, 'end', fill='#1c1a17', wght=760))
+    scale = .72  # his feet stay on the floor at 640
+    o.append(f'<g transform="translate({450 + (190 - 450) * 1.25} {640 + (87 - 640) * 1.25}) scale({scale})">{oswald()}</g>')
+    o += [line(t, x, 686, 10.5, side, fill='#1c1a17', **ax) for t, x, side, ax in (('Drawn by Keal Jones', 134, 'start', dict(wght=420, wdth=112)), ('Lettered in Spiffy', 736, 'end', dict(wght=420, wdth=112)))]
 
     # what a hundred years in a tin does to it
-    marks = lambda n, tone: path(loops(unary_union([Polygon(q).buffer(0) for q in specks(rng, n, .4, 2.2, lambda: (rng.uniform(0, w), rng.uniform(0, h)))]).intersection(page)), tone, 'opacity=".55"')
-    runs = ''.join(f'<rect x="{rng.uniform(0, w):.1f}" y="{y0:.0f}" width="{rng.choice((.6, .8, 1.2))}" height="{tall:.0f}" fill="{rng.choice(("#fff", "#000"))}" opacity="{rng.uniform(.1, .28):.2f}"/>'
-                   for _ in range(12) for y0, tall in [rng.choice(((0, h), (rng.uniform(0, 300), rng.uniform(90, 300))))])
-    looks = '''<radialGradient id="dark" cx=".5" cy=".5" r=".74"><stop offset=".55" stop-opacity="0"/><stop offset="1" stop-opacity=".5"/></radialGradient><filter id="soft" x="-10%" y="-20%" width="120%" height="150%"><feGaussianBlur stdDeviation="7"/></filter>
+    marks = lambda n, tone: path(loops(unary_union([Polygon(q).buffer(0) for q in specks(rng, n, .4, 2.2, lambda: (rng.uniform(left_, left_ + w), rng.uniform(top_, top_ + h)))]).intersection(page)), tone, 'opacity=".55"')
+    runs = ''.join(f'<rect x="{rng.uniform(left_, left_ + w):.1f}" y="{top_ + y0:.0f}" width="{rng.choice((.6, .8, 1.2))}" height="{tall:.0f}" fill="{rng.choice(("#fff", "#000"))}" opacity="{rng.uniform(.1, .28):.2f}"/>'
+                   for _ in range(12) for y0, tall in [rng.choice(((0, h), (rng.uniform(0, 600), rng.uniform(90, 400))))])
+    looks = '''<radialGradient id="dark" cx=".5" cy=".5" r=".74"><stop offset=".55" stop-opacity="0"/><stop offset="1" stop-opacity=".5"/></radialGradient><filter id="close"><feGaussianBlur stdDeviation="1.6"/></filter><filter id="soft" x="-10%" y="-20%" width="120%" height="150%"><feGaussianBlur stdDeviation="7"/></filter>
 <radialGradient id="leak" cx=".97" cy="0" r=".6"><stop stop-color="#fff" stop-opacity=".34"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
 <filter id="stone" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="4"/><feColorMatrix values="0 0 0 0 .1  0 0 0 0 .1  0 0 0 0 .09  1.1 0 0 0 -.42"/></filter><filter id="lens"><feGaussianBlur stdDeviation=".35"/></filter>
 <filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="7"/><feColorMatrix values="0 0 0 0 .55  0 0 0 0 .54  0 0 0 0 .5  1.3 0 0 0 -.5"/></filter>'''
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}"><defs>{"".join(washes)}{looks}<clipPath id="name">{path(loops(name), "#000")}</clipPath></defs><g filter="url(#lens)">{"".join(o)}</g>{runs}{marks(130, "#fff")}{marks(150, "#000")}'
-            f'<rect width="{w}" height="{h}" filter="url(#grain)" opacity=".42"/><rect width="{w}" height="{h}" fill="url(#leak)"/><rect width="{w}" height="{h}" fill="url(#dark)"/></svg>\n')
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{left_} {top_} {w} {h}"><defs>{"".join(washes)}{looks}<clipPath id="name">{path(loops(name), "#000")}</clipPath></defs><g filter="url(#lens)">{"".join(o)}</g>{runs}{marks(130, "#fff")}{marks(150, "#000")}'
+            f'<rect {place} filter="url(#grain)" opacity=".42"/><rect {place} fill="url(#leak)"/><rect {place} fill="url(#dark)"/></svg>\n')
 
 
 if __name__ == '__main__':

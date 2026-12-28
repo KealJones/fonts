@@ -9,10 +9,12 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-W, H, S = 900, 675, 2  # S: pixels per unit
-w, h = W * S, H * S
+LEFT, TOP, RIGHT, FLOOR, S = 108, -281, 762, 700, 2  # what the poster shows of the scene, and pixels per unit
+W = 900  # the trolley's side and floor run on past the right edge
+w, h = (RIGHT - LEFT) * S, (FLOOR - TOP) * S
 rng = np.random.default_rng(27)
 Y, X = np.mgrid[0:h, 0:w].astype(np.float32) / S
+Y, X = Y + TOP, X + LEFT
 T = np.ones((h, w), np.float32)  # the painting, 0 black to 1 white
 
 
@@ -32,7 +34,7 @@ def cloudy(size, stretch=1):
 
 def poly(*pts):
     m = np.zeros((h, w), np.uint8)
-    cv2.fillPoly(m, [np.round(np.array(pts) * S * 16).astype(np.int32)], 255, cv2.LINE_AA, 4)
+    cv2.fillPoly(m, [np.round((np.array(pts) - (LEFT, TOP)) * S * 16).astype(np.int32)], 255, cv2.LINE_AA, 4)
     return m.astype(np.float32) / 255
 
 
@@ -74,7 +76,7 @@ def light(mask, r, soft=1.5):
 
 def draw(pts, dark=.55, wide=1.1, wob=.5):
     """A hand-held pencil line, heavier in some places than others."""
-    pts = np.array(pts, float)
+    pts = np.array(pts, float) - (LEFT, TOP)
     long = np.r_[0, np.cumsum(np.hypot(*np.diff(pts, axis=0).T))]
     n = max(2, int(long[-1] / 5))
     at = np.linspace(0, long[-1], n)
@@ -93,8 +95,8 @@ def leaves(x, y, bw, bh, tone, clump, n, dark=.3):
     px, py = x + bw / 2 * d * np.cos(a), y + bh / 2 * d * np.sin(a)
     for k in np.argsort(py - .35 * px + rng.normal(0, bh * .08, n)):
         r = clump * rng.uniform(.6, 1.25)
-        x0, x1 = int(max(0, (px[k] - 2.2 * r) * S)), int(min(w, (px[k] + 2.2 * r) * S))
-        y0, y1 = int(max(0, (py[k] - 2.2 * r) * S)), int(min(h, (py[k] + 2.4 * r) * S))
+        x0, x1 = int(max(0, (px[k] - LEFT - 2.2 * r) * S)), int(min(w, (px[k] - LEFT + 2.2 * r) * S))
+        y0, y1 = int(max(0, (py[k] - TOP - 2.2 * r) * S)), int(min(h, (py[k] - TOP + 2.4 * r) * S))
         if x1 - x0 < 3 or y1 - y0 < 3:
             continue
         gx, gy = (X[y0:y1, x0:x1] - px[k]) / r, (Y[y0:y1, x0:x1] - py[k]) / (r * .82)
@@ -118,7 +120,7 @@ def hill(pts, tone, dark, soft=9, rough=.05):
         k = max(0, min(len(xs) - 2, sum(v <= x for v in xs) - 1))
         t = min(1, max(0, (x - xs[k]) / (xs[k + 1] - xs[k])))
         return ys[k] + (ys[k + 1] - ys[k]) * (1 - math.cos(math.pi * t)) / 2
-    line = np.array([top(x / S) for x in range(w)], np.float32)
+    line = np.array([top(LEFT + x / S) for x in range(w)], np.float32)
     deep = Y - line
     m = np.clip(deep * S + .5, 0, 1)
     slope = blur(np.gradient(line)[None].repeat(3, 0) * 1.0, 6)[1]
@@ -187,16 +189,6 @@ def countryside():
     for bx, by, bw, bh in ((671, 384, 9, 18), (689, 383, 8, 8), (703, 383, 8, 8)):
         lay(poly((bx, by), (bx + bw, by), (bx + bw, by + bh), (bx, by + bh)), .32 * np.ones_like(T))
     draw([(656, 376), (670, 354), (712, 354), (724, 376), (656, 376)], .55, .9, .3); draw([(664, 376), (664, 402), (716, 402), (716, 376)], .45, .8, .3)
-    tank = poly((778, 338), (820, 338), (818, 372), (780, 372))
-    for lx, ly in ((783, 780), (795, 794), (805, 806), (815, 819)):
-        draw([(lx, 372), (ly, 408)], .7, 1.8, .2)
-    draw([(782, 392), (816, 376)], .5, .8, .2); draw([(782, 376), (816, 392)], .5, .8, .2)
-    lay(tank, .72 - .36 * np.clip((X - 786) / 32, 0, 1) ** 1.3 - .12 * np.clip((786 - X) / 8, 0, 1) + .04 * grain(Y, X, 10, 1))
-    lay(poly((774, 339), (799, 322), (824, 339)), .60 - .22 * np.clip((X - 792) / 26, 0, 1))
-    for y in (346, 364):
-        draw([(778, y), (820, y)], .5, .9, .2)
-    draw([(778, 339), (780, 372), (818, 372), (820, 339)], .5, .9, .3); draw([(774, 339), (799, 322), (824, 339), (774, 339)], .55, .9, .3)
-
     mid = hill([(0, 428), (110, 420), (240, 440), (380, 424), (520, 446), (690, 422), (900, 438)], .77, .20, 12)
     # the line winding out of the tunnel and along
     path = np.array([(233, 414), (246, 421), (290, 427), (350, 430), (420, 439), (500, 452), (600, 466), (700, 482)], float)
@@ -220,25 +212,21 @@ def countryside():
             m = poly(*zip(x + r * np.cos(a) * rng.uniform(.8, 1.15, 8), y + r * .7 * np.sin(a) * rng.uniform(.8, 1.1, 8)))
             dim(blur(oval(x + 2, y + r * .55, r * 1.2, r * .35), 1), .4); lay(m, .72 + .30 * light(m, r * .8, .8) + .05 * cloudy(4))
 
-    # big trees at both edges
-    for trunk, crowns in (([(24, 512), (32, 420), (24, 360), (34, 310)], ((16, 330, 170, 150, 230), (88, 372, 80, 66, 80), (-4, 400, 90, 80, 80))),
-                          ([(874, 512), (868, 420), (876, 370), (868, 320)], ((882, 322, 150, 140, 210), (838, 372, 66, 58, 70), (900, 396, 80, 70, 70)))):
-        for x, y, bw, bh, n in crowns[:1]:
-            leaves(x, y, bw, bh, .50, 12, n // 2, .35)
-        m, side = tube(trunk, 17)
-        lay(m, .42 - .17 * side * (-1 if trunk[0][0] < 400 else 1) + .07 * grain(Y, X, 7, 1.6)); draw([(p[0] - 8, p[1]) for p in trunk], .5, 1); draw([(p[0] + 8, p[1]) for p in trunk], .6, 1.2)
-        for x, y, bw, bh, n in crowns:
-            leaves(x, y, bw, bh, .60, 10.5, n, .33)
+    # a big tree by the depot
+    m, side_ = tube([(757, 512), (751, 420), (759, 370), (751, 320)], 17)
+    lay(m, .42 - .17 * side_ + .07 * grain(Y, X, 7, 1.6))
+    for x, y, bw, bh, n in ((770, 300, 120, 150, 200), (724, 408, 46, 42, 50), (752, 372, 70, 60, 70)):
+        leaves(x, y, bw, bh, .60, 10.5, n, .33)
     dim(np.clip((Y - 425) / 50, 0, 1), .16)
     # dusk: the sky is dark up where the title goes and still bright along the hills
-    dusk = np.clip((Y - 190) / 175, 0, 1)
-    T = np.clip(T * (.21 + .79 * dusk * dusk * (3 - 2 * dusk)) + .035 * cloudy(110, 3) * (1 - dusk), 0, 1)
+    dusk = np.clip((Y - 95) / 240, 0, 1)
+    T = np.clip(T * (.19 + .81 * dusk * dusk * (3 - 2 * dusk)) + .035 * cloudy(110, 3) * (1 - dusk), 0, 1)
 
 
 def trolley():
     # floorboards running away from us
     vx, vy = 470, 210
-    floor = poly((92, 586), (W, 580), (W, H), (0, H), (0, 668))
+    floor = poly((92, 586), (W, 580), (W, FLOOR), (0, FLOOR), (0, 668))
     away = np.maximum(Y - vy, 1)
     across, along = (X - vx) / away * 400, 60000 / away
     board, spot = np.floor(across / 62), (across / 62) % 1
@@ -273,32 +261,25 @@ def trolley():
 
     # posts
     for x, wide, y1 in ((119, 19, 590), (751, 16, 462)):
-        dim(blur(poly((x + 5, 0), (x + 5 + wide, 0), (x + 5 + wide, y1), (x + 5, y1)), 3) * (Y > 470), .3)
-        m = poly((x - wide / 2, -4), (x + wide / 2, -4), (x + wide / 2, y1), (x - wide / 2, y1))
+        dim(blur(poly((x + 5, 440), (x + 5 + wide, 440), (x + 5 + wide, y1), (x + 5, y1)), 3) * (Y > 470), .3)
+        m = poly((x - wide / 2, TOP), (x + wide / 2, TOP), (x + wide / 2, y1), (x - wide / 2, y1))
         u = (X - x) / (wide / 2)
         lay(m, .84 - .42 * np.clip(u + .35, 0, 1.4) ** 1.4 - .16 * np.clip(-u - .45, 0, 1) + .03 * grain(Y, X, 20, 1.7))
         for s in (-1, 1):
-            draw([(x + s * wide / 2, 0), (x + s * wide / 2, y1)], .7, 1.4, .3)
+            draw([(x + s * wide / 2, TOP), (x + s * wide / 2, y1)], .7, 1.4, .3)
         for y, tall in ((437, 9), (450, 6)):
             m = poly((x - wide / 2 - 4, y), (x + wide / 2 + 4, y), (x + wide / 2 + 4, y + tall), (x - wide / 2 - 4, y + tall))
             lay(m, .78 - .40 * np.clip(u + .3, 0, 1.4) ** 1.3 - .10 * (Y - y) / tall); draw([(x - wide / 2 - 4, y), (x + wide / 2 + 4, y), (x + wide / 2 + 4, y + tall), (x - wide / 2 - 4, y + tall), (x - wide / 2 - 4, y)], .65, 1.1, .2)
 
-    # the front, and its lamp
-    lay(poly((0, 492), (112, 486), (112, 600), (0, 668)), .50 + .10 * cloudy(9, 9) - .12 * np.clip((60 - X) / 60, 0, 1))
-    beam = poly((40, 520), (-60, 470), (-60, 640), (40, 556)); lay(blur(beam, 5) * .55 * np.clip(X / 45, .25, 1), np.ones_like(T) * .97)
-    dash = poly((112, 466), (94, 471), (78, 494), (71, 540), (77, 594), (112, 612))
-    lay(dash, .44 + .30 * np.clip((X - 70) / 42, 0, 1) + .03 * grain(Y, X, 14, 1.7)); draw([(112, 466), (94, 471), (78, 494), (71, 540), (77, 594), (112, 612), (112, 466)], .75, 1.6, .3)
-    cone = poly((82, 516), (55, 507), (55, 567), (82, 556)); lay(cone, .78 - .5 * np.abs((Y - 527) / 40)); draw([(82, 516), (55, 507), (55, 567), (82, 556)], .75, 1.5, .2)
-    lens = oval(54, 537, 9, 30); lay(lens, .97 - .14 * np.hypot((X - 52) / 9, (Y - 530) / 30)); a = np.linspace(0, 2 * math.pi, 40); draw(list(zip(54 + 9 * np.cos(a), 537 + 30 * np.sin(a))), .8, 1.7, .1)
-
     # roof with a scalloped edge
+    down = Y - TOP
     drop = 21 + 9 * np.sqrt(np.clip(1 - (((X + 10) % 30 - 15) / 15) ** 2, 0, 1))
-    dim(np.clip((drop + 17 - Y) / 17, 0, 1), .30)
-    m = np.clip((drop - Y) * S + .5, 0, 1)
+    dim(np.clip((drop + 17 - down) / 17, 0, 1), .30)
+    m = np.clip((drop - down) * S + .5, 0, 1)
     fold = np.cos((X + 10) / 30 * 2 * math.pi + math.pi)
-    lay(m, .50 + .20 * fold * .6 + .16 * np.clip((Y - 8) / 20, 0, 1) + .03 * grain(Y, X, 5, 1))
-    dim(m * np.exp(-((Y - 13) / 1) ** 2), .5); dim(np.exp(-((Y - drop) / .8) ** 2), .75)
-    dim(m * np.exp(-((drop - Y - 4) / .6) ** 2), .35)
+    lay(m, .50 + .20 * fold * .6 + .16 * np.clip((down - 8) / 20, 0, 1) + .03 * grain(Y, X, 5, 1))
+    dim(m * np.exp(-((down - 13) / 1) ** 2), .5); dim(np.exp(-((down - drop) / .8) ** 2), .75)
+    dim(m * np.exp(-((drop - down - 4) / .6) ** 2), .35)
 
     # the bell cord, twisted, swagging across to a brass bell
     xs = np.linspace(128, 743, 60)
@@ -316,26 +297,18 @@ def trolley():
     draw([*zip(158 - prof, 336 + 34 * a), *zip((158 + prof)[::-1], (336 + 34 * a)[::-1])], .85, 1.5, .1); draw([(131, 366), (185, 366)], .5, .9, .1)
     draw([(158 - 7, 336), (165, 336)], .8, 1.5, .1)
 
-    # enamel notice; its words are added in film()
-    sign = poly((648, 494), (850, 492), (850, 555), (648, 557))
-    dim(blur(poly((652, 499), (855, 497), (855, 561), (652, 563)), 2.5), .5)
-    lay(sign, .93 + .015 * cloudy(20) - .10 * np.clip(1 - np.minimum.reduce([X - 648, 850 - X, Y - 494, 556 - Y]) / 4, 0, 1))
-    draw([(648, 494), (850, 492), (850, 555), (648, 557), (648, 494)], .85, 1.8, .2); draw([(653, 499), (845, 497), (845, 550), (653, 552), (653, 499)], .7, .9, .2)
-    for x, y in ((657, 503), (841, 501), (657, 548), (841, 546)):
-        lay(oval(x, y, 2, 2), .35 - .1 * (X - x))
-
     # the controller he cranks
-    front, flank, lid = ((286, 496), (338, 501), (340, 636), (290, 626)), ((338, 501), (374, 482), (376, 612), (340, 636)), ((280, 494), (322, 474), (381, 478), (340, 502))
-    dim(blur(poly((290, 628), (340, 640), (376, 614), (500, 640), (430, 660), (300, 652)), 5), .5)
-    dim(blur(poly((374, 486), (398, 492), (402, 590), (376, 600)), 5), .35)
-    lay(poly(*front), .74 + .05 * grain(Y, X, 14, 2) - .14 * np.clip((Y - 500) / 130, 0, 1)); lay(poly(*flank), .42 + .045 * grain(Y, X, 14, 2) + .10 * np.clip((370 - X) / 34, 0, 1))
-    lay(poly(*lid), .86 + .03 * grain(X, Y, 14, 1.6) - .08 * np.clip((X - 330) / 50, 0, 1))
-    dim(poly(*front) * np.exp(-np.clip(Y - 499, 0, None) / 6), .4)
+    big = lambda *pts: [(450 + (x - 450) * 1.25, 640 + (y - 640) * 1.25) for x, y in pts]  # drawn up to his size
+    front, flank, lid = big((286, 496), (338, 501), (340, 636), (290, 626)), big((338, 501), (374, 482), (376, 612), (340, 636)), big((280, 494), (322, 474), (381, 478), (340, 502))
+    dim(blur(poly(*big((290, 628), (340, 640), (376, 614), (500, 640), (430, 660), (300, 652))), 6), .5)
+    dim(blur(poly(*big((374, 486), (398, 492), (402, 590), (376, 600))), 6), .35)
+    lay(poly(*front), .74 + .06 * grain(Y, X, 14, 2) - .14 * np.clip((Y - 470) / 160, 0, 1)); lay(poly(*flank), .42 + .045 * grain(Y, X, 14, 2) + .10 * np.clip((350 - X) / 40, 0, 1))
+    lay(poly(*lid), .86 + .03 * grain(X, Y, 14, 1.6) - .08 * np.clip((X - 300) / 60, 0, 1))
+    dim(poly(*front) * np.exp(-np.clip(Y - 464, 0, None) / 7), .4)
     for q in (front, flank, lid):
-        draw([*q, q[0]], .9, 1.9, .2)
-    plate = poly((294, 520), (333, 523), (333, 574), (295, 571)); lay(plate, .92 * np.ones_like(T)); draw([(294, 520), (333, 523), (333, 574), (295, 571), (294, 520)], .8, 1.1, .1)
-    dim(blur(oval(500, 640, 135, 10), 5), .5)  # his shadow
-    dim(blur(oval(625, 520, 40, 60), 14) * poly((112, 474), (W, 468), (W, 588), (112, 588)), .22)
+        draw([*q, q[0]], .9, 2.2, .2)
+    dim(blur(oval(512, 640, 168, 12), 6), .5)  # his shadow
+    dim(blur(oval(668, 520, 40, 60), 14) * (Y > 474) * (Y < 584), .22)
 
 
 def paper():

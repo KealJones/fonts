@@ -43,6 +43,8 @@ h2, .face, .line, .styles, .sizes dd, .stage b, .grid, .piece { letter-spacing: 
 .flip { grid-template-columns: 7fr 5fr; margin-top: clamp(16px, 2.5vw, 36px); }
 .piece svg { display: block; width: 100%; height: auto; font-family: Spiffy; }
 .banner { grid-column: 1 / -1; background: #f3ead6; }
+.reel { background: #1c1a17; padding: clamp(0px, (100vw - 760px) / 4, 56px) 0; }
+.reel img { display: block; width: min(100%, 654px); height: auto; margin: auto; }
 .label img, .squeeze img { display: block; width: 100%; height: 100%; object-fit: cover; }
 @media (max-width: 760px) { .use { grid-template-columns: 1fr; } .features { grid-template-columns: 1fr 1fr; } .features > :nth-child(3n + 1) { grid-column: 1 / -1; padding-bottom: 0; } .features > :not(:nth-child(3n + 1)) { border: 0; } .shot { height: 230px; font-size: 36vw; } }
 .end { background: var(--ink); color: var(--paper); --rule: 1px solid #ece0c855; }
@@ -150,7 +152,7 @@ h2, .face, .line, .styles, .sizes dd, .stage b, .grid, .piece { letter-spacing: 
         <circle cx="850" cy="300" r="122" fill="#c04a2f"/><text transform="translate(850 333) skewY(-8)" font-size="98" text-anchor="middle" fill="#f3ead6" style="font-stretch:75%">late</text>
         <g fill="#20352c" font-size="122"><text x="465" y="342" text-anchor="end">Better</text><text x="1010" y="278">than</text><text x="1010" y="400">never</text></g></svg>
     </figure>
-    <figure class="piece banner"><img src="film.svg" width="900" height="675" style="display:block;width:100%;height:auto" loading="lazy" alt="A scratched 1920s cartoon title card: Oswald the Lucky Rabbit in Trolley Troubles! Oswald, in a tall white cap, grins and cranks the controls at the front of an open trolley. Behind him, a softly pencilled countryside with a tunnel through a rocky hill, a winding track and a little depot. The dial goes slow, fast, oops, and a sign says: Please do not talk to the rabbit."></figure>
+    <figure class="piece banner reel"><img src="film.svg" width="654" height="981" loading="lazy" alt="A scratched 1920s cartoon poster: Oswald the Lucky Rabbit in Trolley Troubles! Tilted slabs of 3D letters hang in a dark sky. Below, Oswald, in a tall white cap, grins and cranks the controls of an open trolley. Behind him, softly pencilled hills, a tunnel, a winding track and a little depot."></figure>
   </div>
 </section>
 
