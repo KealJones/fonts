@@ -55,6 +55,7 @@ cd ../spiffy
 python3 build.py .                        # Spiffy.ttf, about 20 seconds
 python3 check.py Spiffy.ttf               # stray holes, touching letters and kinks, about a minute and a half
 python3 parts.py .                        # Letter-parts.html, what the parts of letters are called
+python3 trolley.py                        # trolley.webp, the painted background of film.svg (needs numpy and opencv-python)
 python3 poster.py                         # poster.svg, soda.svg, mother.svg and film.svg, the posters on the specimen page
 
 cd ..
@@ -69,3 +70,5 @@ Skate's letters are in `G` in `skate/build.py`, with the rules they follow at th
 [SIL Open Font License 1.1](LICENSE), for the fonts and the code that builds them. Use them for anything, change them, and keep the copyright notice with them. The one thing nobody can do is sell the fonts by themselves.
 
 Mackie, the little computer in `spiffy/mackie.svg` and on the poster, is not part of that. He is © Keal Jones, all rights reserved.
+
+Neither is the drawing of Oswald the Lucky Rabbit in `spiffy/oswald.svg` and on the film card, which is © Keal Jones too. Oswald himself first appeared in 1927, in a cartoon called *Trolley Troubles* that is now in the public domain in the US. This is a fan's drawing and has nothing to do with Disney.
