@@ -526,12 +526,13 @@ def film():
 <linearGradient id="face" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#e2e2e2"/><stop offset="1" stop-color="#b4b4b4"/></linearGradient>
 <linearGradient id="side" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#707070"/><stop offset="1" stop-color="#3c3c3c"/></linearGradient>
 <radialGradient id="dark" cx=".5" cy=".48" r=".75"><stop offset=".5" stop-opacity="0"/><stop offset="1" stop-opacity=".82"/></radialGradient>
-<filter id="soft" x="-10%" y="-20%" width="120%" height="150%"><feGaussianBlur stdDeviation="9"/></filter><filter id="haze"><feGaussianBlur stdDeviation="1.1"/></filter><filter id="lens"><feGaussianBlur stdDeviation=".35"/></filter>
+<filter id="soft" x="-10%" y="-20%" width="120%" height="150%"><feGaussianBlur stdDeviation="9"/></filter><filter id="haze"><feGaussianBlur stdDeviation="1.1"/></filter>
 <filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="7"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  1.5 0 0 0 -.68"/></filter>
 <filter id="blotch" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".006 .011" numOctaves="3" seed="3"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1.6 0 0 0 -.62"/></filter></defs>'''
+    # no blur on the letters: Safari on a phone draws filters at half size, which turns them to mush
     o = [f'<rect width="{w}" height="{h}" fill="url(#sky)"/>', f'<g filter="url(#haze)">{path(inside(far), "#2c2c2c")}{path(inside(*roofs, *tank, *trees, *poles, *wires), "#161616")}{path(inside(*lit), "#a5a5a5")}</g>',
          path(loops(affinity.translate(side, 9, 13)), '#000', 'opacity=".75" filter="url(#soft)"'),
-         f'<g filter="url(#lens)">{path(loops(side.buffer(1)), "#0c0c0c")}{path(loops(side), "url(#side)")}{"".join(path(loops(g), "url(#face)", 'stroke="#1a1a1a" stroke-width="1.1" stroke-linejoin="round"') for g in lines)}{small}</g>',
+         f'<g>{path(loops(side.buffer(1)), "#0c0c0c")}{path(loops(side), "url(#side)")}{"".join(path(loops(g), "url(#face)", 'stroke="#1a1a1a" stroke-width="1.1" stroke-linejoin="round"') for g in lines)}{small}</g>',
          f'<rect width="{w}" height="{h}" filter="url(#blotch)" opacity=".55"/>', runs, path(inside(*[Polygon(q).buffer(0) for q in dust], *[lint().difference(credits) for _ in range(3)]), '#fff', 'opacity=".6"'), path(inside(*[Polygon(q).buffer(0) for q in dirt], *[lint().difference(credits) for _ in range(2)]), '#000', 'opacity=".6"'),
          f'<rect width="{w}" height="{h}" filter="url(#grain)" opacity=".34"/><rect width="{w}" height="{h}" fill="url(#dark)"/>']
     return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}">{defs}{"".join(o)}</svg>\n'
