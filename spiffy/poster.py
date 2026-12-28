@@ -469,20 +469,43 @@ def mother():
     return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}">{"".join(o)}</svg>\n'
 
 
-def oswald(scale, dx, dy):
-    """The rabbit, and his outline so he can have a white edge like a cut-out."""
-    svg = (HERE / 'oswald.svg').read_text()
-    whole = []
-    for tag in re.findall(r'<path [^>]*>', svg):
-        pen_ = RecordingPen(); parse_path(re.search(r' d="([^"]*)"', tag)[1], pen_)
-        g = unary_union([Polygon(l).buffer(0) for l in flat(pen_.value, 8) if len(l) > 2])
-        turn = re.search(r'matrix\(([^)]*)\)', tag)
-        if turn:
-            m = [float(v) for v in turn[1].split(',')]
-            g = affinity.affine_transform(g, [m[0], m[2], m[1], m[3], m[4], m[5]])
-        whole.append(g)
-    edge = affinity.affine_transform(unary_union(whole), [scale, 0, 0, scale, dx, dy])
-    return edge, re.search(r'<svg[^>]*>(.*)</svg>', svg, re.S)[1]
+def oswald():
+    return re.search(r'<svg[^>]*>(.*)</svg>', (HERE / 'oswald.svg').read_text(), re.S)[1]
+
+
+def slab(face, away, deep, cuts=12):
+    """Push letters back toward a point. Returns the sides you can see, as (tone, shape), and the whole silhouette.
+    It works from the front to the back in thin slices, so nearer sides hide the ones behind them."""
+    back = lambda x, y, k: (x + (away[0] - x) * k, y + (away[1] - y) * k)
+    seen, tones = face, {}
+    for n in range(cuts):
+        near, far, slice_ = deep * n / cuts, deep * (n + 1) / cuts, []
+        for p in getattr(face, 'geoms', [face]):
+            for hole, r_ in enumerate((p.exterior, *p.interiors)):
+                pts = list(r_.simplify(.05).coords)
+                if r_.is_ccw != (hole == 0):
+                    pts.reverse()
+                for a, b in zip(pts, pts[1:]):
+                    size = math.hypot(b[0] - a[0], b[1] - a[1])
+                    if size < 1e-6:
+                        continue
+                    out = ((b[1] - a[1]) / size, -(b[0] - a[0]) / size)
+                    if out[0] * (away[0] - a[0]) + out[1] * (away[1] - a[1]) <= 0:
+                        continue  # this side faces away from us
+                    lit = max(0, min(1, .42 - .30 * out[0] - .34 * out[1]))  # undersides are darkest
+                    q = Polygon([back(*a, near), back(*b, near), back(*b, far), back(*a, far)])
+                    if q.is_valid and q.area > 1e-4:
+                        q = q.buffer(.03)
+                        slice_.append(q); tones.setdefault((round(lit * 14), n), []).append(q)
+        layer = unary_union(slice_)
+        for key in [k for k in tones if k[1] == n]:
+            tones[key] = unary_union(tones[key]).difference(seen)
+        seen = seen.union(layer)
+    sides = []
+    for level in sorted({k[0] for k in tones}):
+        v = 34 + level * 13
+        sides.append((f'#{v:02x}{v - 2:02x}{v - 6:02x}', unary_union([g for k, g in tones.items() if k[0] == level]).simplify(.1)))
+    return sides, seen
 
 
 def film():
@@ -501,29 +524,32 @@ def film():
     o += [line('PLEASE DO NOT TALK TO', 749, 517.5, 11, fill='#26241f', wdth=92, wght=800), line('THE RABBIT', 749, 545, 21.5, fill='#26241f', wdth=106)]
     o += [line(t, 299, y, 7, 'start', fill='#26241f', wdth=84) for t, y in (('slow', 537), ('fast', 551), ('oops', 565))] + [path('M331 561.5l-6-3.5v7z', '#26241f')]
 
-    scale, dx, dy = .576, 190, 87
-    shape_, art = oswald(scale, dx, dy)
-    o += [path(loops(shape_.buffer(2.2)), '#f4f1e8'), f'<g transform="translate({dx} {dy}) scale({scale})">{art}</g>']
+    # the title: slabs of letters climbing to the right, lit from the top left
+    glow, faces = fade('#fbf8ef', '#c9c5b9'), []
+    for text, x0, x1, left, right, tall, grow, wd in (('TROLLEY', 168, 640, 195, 161, 66, 14, 104), ('TROUBLES!', 206, 742, 283, 250, 66, 14, 88)):
+        foot = lambda t: left + (right - left) * t - 9 * math.sin(math.pi * t)
+        faces.append(solid(bend(text, x0, x1, lambda t: foot(t) - tall - grow * t - 5 * math.sin(math.pi * t), foot, slant=14, wdth=wd)))
+    name = unary_union(faces)
+    sides, whole = slab(name, (560, 760), .046)
+    o.append(path(loops(affinity.translate(whole, 8, 10)), '#000', 'opacity=".6" filter="url(#soft)"'))
+    o += [path(loops(whole.buffer(.9)), '#0d0c0b')] + [path(loops(g), tone, f'stroke="{tone}" stroke-width=".3"') for tone, g in sides]
+    o += [path(loops(name), glow, 'stroke="#fffdf6" stroke-width=".7"'), f'<g clip-path="url(#name)"><rect width="{w}" height="{h}" filter="url(#stone)"/></g>']
+    o += [line('OSWALD THE LUCKY RABBIT', 450, 66, 20, fill='#e9e5da', wght=860, wdth=112), line('in', 262, 100, 16, fill='#d8d4c9', wght=700)]
 
-    # the title: grey letters, fat black edge, black shadow down to the left
-    hill = lambda t, y, rise: y - rise * math.sin(math.pi * t)
-    def lettering(text, x0, x1, y0, up0, y1, up1, lean, wd, fat, drop, light='#f8f5ec', dark='#dcd8cd'):
-        g = solid(bend(text, x0, x1, lambda t: hill(t, y0, up0), lambda t: hill(t, y1, up1), slant=lean, wdth=wd))
-        black = g.buffer(fat)
-        shadow = unary_union([affinity.translate(black, -k * .75, k) for k in range(drop + 1)]).union(black)
-        return path(loops(shadow.buffer(2)), '#f4f1e8') + path(loops(shadow), '#12110f') + path(loops(g), fade(light, dark))
-    o += [lettering('OSWALD THE LUCKY RABBIT', 192, 708, 62, 16, 96, 14, 8, 96, 4, 5), lettering('in', 434, 466, 103, 0, 122, 0, 0, 100, 3.4, 3),
-          lettering('TROLLEY TROUBLES!', 66, 834, 172, 38, 278, 26, 22, 76, 6, 10, '#e6e2d7', '#a29e94')]
+    scale, dx, dy = .576, 190, 87
+    o.append(f'<g transform="translate({dx} {dy}) scale({scale})">{oswald()}</g>')
     o.append(line('!D Kealin!t', 872, 652, 15, 'end', fill='#1c1a17', wght=760))
 
     # what a hundred years in a tin does to it
     marks = lambda n, tone: path(loops(unary_union([Polygon(q).buffer(0) for q in specks(rng, n, .4, 2.2, lambda: (rng.uniform(0, w), rng.uniform(0, h)))]).intersection(page)), tone, 'opacity=".55"')
     runs = ''.join(f'<rect x="{rng.uniform(0, w):.1f}" y="{y0:.0f}" width="{rng.choice((.6, .8, 1.2))}" height="{tall:.0f}" fill="{rng.choice(("#fff", "#000"))}" opacity="{rng.uniform(.1, .28):.2f}"/>'
                    for _ in range(12) for y0, tall in [rng.choice(((0, h), (rng.uniform(0, 300), rng.uniform(90, 300))))])
-    looks = '''<radialGradient id="dark" cx=".5" cy=".5" r=".74"><stop offset=".55" stop-opacity="0"/><stop offset="1" stop-opacity=".5"/></radialGradient><filter id="lens"><feGaussianBlur stdDeviation=".35"/></filter>
+    looks = '''<radialGradient id="dark" cx=".5" cy=".5" r=".74"><stop offset=".55" stop-opacity="0"/><stop offset="1" stop-opacity=".5"/></radialGradient><filter id="soft" x="-10%" y="-20%" width="120%" height="150%"><feGaussianBlur stdDeviation="7"/></filter>
+<radialGradient id="leak" cx=".97" cy="0" r=".6"><stop stop-color="#fff" stop-opacity=".34"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+<filter id="stone" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="4"/><feColorMatrix values="0 0 0 0 .1  0 0 0 0 .1  0 0 0 0 .09  1.1 0 0 0 -.42"/></filter><filter id="lens"><feGaussianBlur stdDeviation=".35"/></filter>
 <filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="7"/><feColorMatrix values="0 0 0 0 .55  0 0 0 0 .54  0 0 0 0 .5  1.3 0 0 0 -.5"/></filter>'''
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}"><defs>{"".join(washes)}{looks}</defs><g filter="url(#lens)">{"".join(o)}</g>{runs}{marks(130, "#fff")}{marks(150, "#000")}'
-            f'<rect width="{w}" height="{h}" filter="url(#grain)" opacity=".3"/><rect width="{w}" height="{h}" fill="url(#dark)"/></svg>\n')
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}"><defs>{"".join(washes)}{looks}<clipPath id="name">{path(loops(name), "#000")}</clipPath></defs><g filter="url(#lens)">{"".join(o)}</g>{runs}{marks(130, "#fff")}{marks(150, "#000")}'
+            f'<rect width="{w}" height="{h}" filter="url(#grain)" opacity=".42"/><rect width="{w}" height="{h}" fill="url(#leak)"/><rect width="{w}" height="{h}" fill="url(#dark)"/></svg>\n')
 
 
 if __name__ == '__main__':

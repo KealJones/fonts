@@ -230,6 +230,9 @@ def countryside():
         for x, y, bw, bh, n in crowns:
             leaves(x, y, bw, bh, .60, 10.5, n, .33)
     dim(np.clip((Y - 425) / 50, 0, 1), .16)
+    # dusk: the sky is dark up where the title goes and still bright along the hills
+    dusk = np.clip((Y - 190) / 175, 0, 1)
+    T = np.clip(T * (.21 + .79 * dusk * dusk * (3 - 2 * dusk)) + .035 * cloudy(110, 3) * (1 - dusk), 0, 1)
 
 
 def trolley():
