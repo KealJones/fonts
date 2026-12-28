@@ -1,4 +1,4 @@
-"""Draws the three posters on the specimen page: python3 poster.py -> poster.svg, soda.svg and mother.svg
+"""Draws the four posters on the specimen page: python3 poster.py -> poster.svg, soda.svg, mother.svg and film.svg
 
 The lettering is Spiffy turned into shapes, so it can be bent, chipped and carved. It isn't live text.
 Mackie comes from mackie.svg; his logo ball is cut off his finger to make room for the ham.
@@ -468,8 +468,77 @@ def mother():
     return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}">{"".join(o)}</svg>\n'
 
 
+def film():
+    """An old title card: bent block letters lit from above, over a small town at night."""
+    w, h = 900, 600
+    rng = random.Random(12)
+    # each line sits on a gentle hill; the second follows the first
+    hill = lambda t, y, rise: y - rise * math.sin(math.pi * t)
+    lines = [solid(bend(text, x0, x1, lambda t: hill(t, y0, up0), lambda t: hill(t, y1, up1), slant=lean, wdth=wd))
+             for text, x0, x1, y0, up0, y1, up1, lean, wd in (('MILD ADVENTURES', 92, 808, 190, 62, 276, 44, 20, 74), ('IN FRESNO', 218, 682, 296, 36, 398, 20, 16, 92))]
+    name = unary_union(lines)
+    side = unary_union([affinity.translate(name, k * .55, k) for k in range(15)])
+
+    # the town: hills, low roofs with a few lights on, a water tower, palms and phone lines
+    far = Polygon([(0, h), *[(x, 470 - 26 * math.sin(x / 150 + 1) - 12 * math.sin(x / 47)) for x in range(0, w + 10, 10)], (w, h)])
+    roofs, lit, x = [], [], -10
+    while x < w:
+        bw, bh = rng.uniform(34, 86), rng.uniform(26, 74)
+        roofs.append(box(x, h - 52 - bh, x + bw, h))
+        if rng.random() < .3:
+            roofs.append(box(x + bw * .3, h - 60 - bh, x + bw * .5, h))
+        lit += [box(wx, wy, wx + 4, wy + 6) for wx in range(int(x) + 8, int(x + bw) - 8, 11) for wy in range(int(h - 44 - bh), h - 50, 13) if rng.random() < .28]
+        x += bw + rng.uniform(-3, 12)
+    stroke = lambda pts, r_: LineString(pts).buffer(r_)
+    tank = [Polygon([(128, 372), (165, 344), (202, 372)]), box(131, 372, 199, 416), Polygon([(131, 416), (199, 416), (170, 430), (160, 430)]), box(163, 430, 167, h), box(164, 334, 166, 346),
+            box(126, 414, 204, 418)]
+    tank += [stroke(q, 1.8) for q in (((137, 416), (124, h)), ((193, 416), (206, h)), ((133, 460), (198, 505)), ((197, 460), (131, 505)), ((132, 460), (198, 460)), ((129, 505), (201, 505)))]
+    def palm(x, y, tall, lean):
+        top = (x + lean, y - tall)
+        trunk = stroke([(x, y), (x + lean * .35, y - tall * .5), top], 2.3)
+        leaves = []
+        for a in (-172, -150, -122, -92, -60, -32, -8, 14, 166):
+            c, s_ = math.cos(math.radians(a)), math.sin(math.radians(a))
+            mid, tip = (top[0] + 17 * c, top[1] + 17 * s_ - 5), (top[0] + 32 * c, top[1] + 24 * s_ + 12)
+            leaves.append(Polygon([top, (mid[0], mid[1] - 2.5), tip, (mid[0], mid[1] + 3)]).buffer(.6))
+        return [trunk, *leaves]
+    trees = palm(742, h, 178, 10) + palm(776, h, 138, -8) + palm(268, h, 118, 7)
+    poles = [g for px in (330, 520, 690) for g in (box(px - 2, 452, px + 2, h), box(px - 17, 462, px + 17, 465))]
+    wires = [stroke([(a + (b - a) * k / 12, 462 + dy + 17 * math.sin(math.pi * k / 12)) for k in range(13)], .6) for a, b in ((204, 330), (330, 520), (520, 690), (690, 910)) for dy in (0, 5)]
+
+    # what sixty years in a tin does to it
+    dust = specks(rng, 330, .4, 2.6, lambda: (rng.uniform(0, w), rng.uniform(0, h)))
+    dirt = specks(rng, 150, .4, 3, lambda: (rng.uniform(0, w), rng.uniform(0, h)))
+    def lint():
+        x, y, a = rng.uniform(30, w - 30), rng.uniform(30, h - 30), rng.random() * 6
+        pts = []
+        for _ in range(9):
+            pts.append((x, y)); a += rng.uniform(-.7, .7); x += 5 * math.cos(a); y += 5 * math.sin(a)
+        return LineString(pts).buffer(.55)
+    runs = ''.join(f'<rect x="{rng.uniform(0, w):.1f}" y="{y0:.0f}" width="{rng.choice((.6, .8, 1.3))}" height="{tall:.0f}" fill="{rng.choice(("#fff", "#fff", "#000"))}" opacity="{rng.uniform(.1, .42):.2f}"/>'
+                   for _ in range(17) for y0, tall in [rng.choice(((0, h), (rng.uniform(0, 300), rng.uniform(90, 300))))])
+    page = box(0, 0, w, h)
+    credits = unary_union([box(370, 52, 530, 90), box(340, 432, 560, 492)])  # no hairs across the small words
+    inside = lambda *g: loops(unary_union(g).intersection(page))
+    small = ''.join((line('A Kealin!t Picture', 450, 78, 15, fill='#dcdcdc', wght=420, wdth=112), line('Starring', 450, 450, 12, fill='#cfcfcf', wght=420, wdth=112),
+                     line('MACKIE', 432, 482, 17, 'end', fill='#ececec', wght=560, wdth=118), line('&', 450, 482, 14, fill='#cfcfcf', wght=420), line('A HAM', 468, 482, 17, 'start', fill='#ececec', wght=560, wdth=118)))
+    defs = f'''<defs><radialGradient id="sky" cx=".5" cy=".5" r=".72"><stop offset="0" stop-color="#6b6b6b"/><stop offset=".5" stop-color="#3b3b3b"/><stop offset="1" stop-color="#131313"/></radialGradient>
+<linearGradient id="face" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#e2e2e2"/><stop offset="1" stop-color="#b4b4b4"/></linearGradient>
+<linearGradient id="side" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#707070"/><stop offset="1" stop-color="#3c3c3c"/></linearGradient>
+<radialGradient id="dark" cx=".5" cy=".48" r=".75"><stop offset=".5" stop-opacity="0"/><stop offset="1" stop-opacity=".82"/></radialGradient>
+<filter id="soft" x="-10%" y="-20%" width="120%" height="150%"><feGaussianBlur stdDeviation="9"/></filter><filter id="haze"><feGaussianBlur stdDeviation="1.1"/></filter><filter id="lens"><feGaussianBlur stdDeviation=".35"/></filter>
+<filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="7"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  1.5 0 0 0 -.68"/></filter>
+<filter id="blotch" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".006 .011" numOctaves="3" seed="3"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1.6 0 0 0 -.62"/></filter></defs>'''
+    o = [f'<rect width="{w}" height="{h}" fill="url(#sky)"/>', f'<g filter="url(#haze)">{path(inside(far), "#2c2c2c")}{path(inside(*roofs, *tank, *trees, *poles, *wires), "#161616")}{path(inside(*lit), "#a5a5a5")}</g>',
+         path(loops(affinity.translate(side, 9, 13)), '#000', 'opacity=".75" filter="url(#soft)"'),
+         f'<g filter="url(#lens)">{path(loops(side.buffer(1)), "#0c0c0c")}{path(loops(side), "url(#side)")}{"".join(path(loops(g), "url(#face)", 'stroke="#1a1a1a" stroke-width="1.1" stroke-linejoin="round"') for g in lines)}{small}</g>',
+         f'<rect width="{w}" height="{h}" filter="url(#blotch)" opacity=".55"/>', runs, path(inside(*[Polygon(q).buffer(0) for q in dust], *[lint().difference(credits) for _ in range(3)]), '#fff', 'opacity=".6"'), path(inside(*[Polygon(q).buffer(0) for q in dirt], *[lint().difference(credits) for _ in range(2)]), '#000', 'opacity=".6"'),
+         f'<rect width="{w}" height="{h}" filter="url(#grain)" opacity=".34"/><rect width="{w}" height="{h}" fill="url(#dark)"/>']
+    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}">{defs}{"".join(o)}</svg>\n'
+
+
 if __name__ == '__main__':
     body, _ = mackie()
     assert body.contains(Point(735, 230)) and not body.contains(Point(749, 60)), 'finger kept, ball gone'
-    for draw in (poster, soda, mother):
+    for draw in (poster, soda, mother, film):
         (HERE / f'{draw.__name__}.svg').write_text(draw())
